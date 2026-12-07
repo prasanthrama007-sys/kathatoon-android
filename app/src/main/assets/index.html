@@ -33,6 +33,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <header class="top">
   <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="20" rx="4" fill="#fff"/><path d="M3 10l6-7 5 1-6 7zM14 4l6 1-6 6h-6zM20 5l6 1-6 5h-6z" fill="#ffc23c"/><circle cx="13" cy="20" r="2.4" fill="#1f1a26"/><circle cx="21" cy="20" r="2.4" fill="#1f1a26"/><path d="M12 25q5 4 10 0" stroke="#1f1a26" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div>KathaToon<small>2D story studio</small></div></div>
   <input id="pname" aria-label="Story name" placeholder="Story name">
+  <div class="lbar" id="lbar"></div>
   <button id="menuBtn">Stories</button>
 </header>
 
@@ -43,7 +44,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #cv{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:13px;touch-action:none;background:#000}
 .recdot{position:absolute;top:14px;left:14px;background:#d61f1f;color:#fff;font-weight:800;padding:2px 12px;border-radius:999px;font-size:13px}
 .transport{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.transport button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:4px 6px;font-size:15px;line-height:1.1}
+.transport button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:4px 6px;font-size:15px;line-height:1.1}
 .pri{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 .acc{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
 .ghost{background:transparent!important}
@@ -62,12 +63,13 @@ button:disabled{opacity:.45;cursor:default}
 .hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
 .tools{display:flex;gap:8px;margin-top:10px}
 .tools button{display:inline-flex;align-items:center;gap:6px;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:4px 12px;font-size:15px}
-.tools #helpBtn{margin-left:auto}
+.tools #helpBtn{margin-left:auto}.tools #helpBtn .ic{width:20px;height:20px}.transport .ic{flex:none}
 </style>
 <main class="app">
+<nav class="rail" id="rail" aria-label="Sections"></nav>
 <section class="stageCol">
-  <div class="stageWrap"><canvas id="cv" width="960" height="540" aria-label="Animation stage. Tap a character to select it, drag to move it."></canvas><div class="recdot" id="recdot" hidden>REC</div></div>
-  <div class="tools"><button id="undoBtn" disabled aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button id="redoBtn" disabled aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Redo</button><button id="helpBtn">Help tour</button></div>
+  <div id="stageArea"><div class="stageWrap"><canvas id="cv" width="960" height="540" aria-label="Animation stage. Tap a character to select it, drag to move it."></canvas><div class="recdot" id="recdot" hidden>REC</div></div></div>
+  <div class="tools"><button id="undoBtn" disabled aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bl">Undo</span></button><button id="redoBtn" disabled aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bl">Redo</span></button><button id="helpBtn" aria-label="Help tour"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17.5v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx='12' cy='12' r='9.5' fill='none' stroke='currentColor' stroke-width='2'/></svg><span class="bl">Help tour</span></button></div>
   <div class="selbar" id="selbar" hidden>
     <img id="sbImg" alt="">
     <input id="sbName" aria-label="Character name">
@@ -76,10 +78,10 @@ button:disabled{opacity:.45;cursor:default}
     <select id="sbHold" aria-label="Holding"></select><button id="sbHide">Visible at start</button><button id="sbLook">Edit look</button><button id="sbDel">Remove</button>
   </div>
   <div class="transport">
-    <button id="playScene" class="pri">Play scene</button>
-    <button id="playAll">Play all</button>
-    <button id="stopBtn" disabled>Stop</button>
-    <button id="exportBtn" class="acc">Make video</button>
+    <button id="playScene" class="pri"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span class="bl">Play scene</span></button>
+    <button id="playAll"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 5v14l9-7zM12 5v14l9-7z" fill="currentColor"/></svg><span class="bl">Play all</span></button>
+    <button id="stopBtn" disabled><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="bl">Stop</span></button>
+    <button id="exportBtn" class="acc"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5" fill="currentColor"/><path d="M16 10.5l5.5-3v9l-5.5-3z" fill="currentColor"/></svg><span class="bl">Make video</span></button>
   </div>
   <div class="scenes" id="scenes"></div>
   <p class="hint">Tap a character on the stage to select it, drag to move it.</p>
@@ -87,8 +89,11 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 .panel{background:var(--card);border-radius:18px;border:2px solid var(--line);overflow:hidden}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft)}
-.tabs button{border:0;background:none;min-height:50px;font-weight:800;color:var(--mute);border-bottom:3px solid transparent;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--soft)}
+.tabs button.landonly{display:none}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.tabs .ic{width:19px;height:19px}
+.lbar{display:none}#stageArea{position:relative}.tldock[hidden]{display:none}#panelTop:empty{display:none}
+.tabs button{border:0;background:none;min-height:56px;font-weight:800;color:var(--mute);border-bottom:3px solid transparent;font-size:13px;padding:4px 2px}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--red);background:var(--card)}
 .tab{display:none;padding:14px}.tab.on{display:block}
 h3{font-size:18px;margin:16px 0 8px;line-height:1.2}.tab>h3:first-child{margin-top:0}
@@ -146,8 +151,9 @@ output{font-weight:600;color:var(--mute)}
 </style>
 <section class="panel">
   <nav class="tabs" role="tablist">
-    <button data-t="story" class="on">Story</button><button data-t="cast">Characters</button><button data-t="scene">Scene</button><button data-t="voice">Voices</button>
+    <button data-t="story" class="on"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Story</span></button><button data-t="timeline" class="landonly"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h8M8 12h12M4 17h6M15 4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Timeline</span></button><button data-t="cast"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx='12' cy='8' r='3.6' fill='none' stroke='currentColor' stroke-width='2.2'/></svg><span>Characters</span></button><button data-t="scene"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 19l6-8 4 5 3-3 5 6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx='17' cy='7' r='2' fill='currentColor'/></svg><span>Scene</span></button><button data-t="sound"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx='6.5' cy='18' r='2.5' fill='currentColor'/><circle cx='16.5' cy='16' r='2.5' fill='currentColor'/></svg><span>Sound</span></button><button data-t="voice"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5a3 3 0 013 3v5a3 3 0 01-6 0v-5a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voices</span></button>
   </nav>
+  <div id="panelTop"></div>
   <div class="tab on" id="tab-story">
     <div class="scriptHead"><h3>Scene script</h3><div class="seg" id="viewSeg"><button data-v="list">List</button><button data-v="timeline">Timeline</button></div></div>
     <div class="addrow">
@@ -171,17 +177,19 @@ output{font-weight:600;color:var(--mute)}
     <h3>Background</h3>
     <div class="bgGrid" id="bgGrid"></div>
     <div class="row"><label class="filebtn">Use my own picture<input type="file" accept="image/*" id="bgFile" hidden></label></div>
-    <h3>Music</h3>
-    <div class="seg" id="music"><button data-v="none">None</button><button data-v="calm">Calm</button><button data-v="magic">Magic</button><button data-v="horror">Horror</button><button data-v="action">Action</button><button data-v="file">My song</button></div>
-    <div class="row" id="songRow" hidden style="margin-top:8px"><label class="filebtn" id="songLbl">Choose a song from your phone<input type="file" accept="audio/*" id="songFile" hidden></label></div>
     <h3>Transition into this scene</h3><div class="seg" id="transSeg"></div><p class="note">Plays when the story moves from the scene before into this one.</p>
-    <h3>Background sound</h3><div class="seg" id="ambSeg"></div><p class="note" id="ambNote"></p>
-    <h3>Sound mixer</h3><p class="note">Volumes for the whole story.</p>
-    <div class="mix"><label>Music <output id="mxMo"></output><input type="range" min="0" max="1.5" step="0.05" id="mxM"></label><label>Voices <output id="mxVo"></output><input type="range" min="0" max="2" step="0.05" id="mxV"></label><label>Sound effects <output id="mxSo"></output><input type="range" min="0" max="1.5" step="0.05" id="mxS"></label><label>Background sounds <output id="mxAo"></output><input type="range" min="0" max="1.5" step="0.05" id="mxA"></label></div>
     <h3>Atmosphere</h3>
     <div class="chips" id="amb"><button data-v="night">Night</button><button data-v="stars">Stars</button><button data-v="rain">Rain</button><button data-v="storm">Lightning storm</button><button data-v="fog">Fog</button><button data-v="snow">Snow</button><button data-v="fireflies">Fireflies</button><button data-v="dark">Lights out</button></div>
     <h3>This scene</h3>
     <div class="row"><button id="scUp">Move earlier</button><button id="scDup">Duplicate</button><button id="scDel">Delete scene</button></div>
+  </div>
+  <div class="tab" id="tab-sound">
+    <h3>Music for this scene</h3>
+    <div class="seg" id="music"><button data-v="none">None</button><button data-v="calm">Calm</button><button data-v="magic">Magic</button><button data-v="horror">Horror</button><button data-v="action">Action</button><button data-v="file">My song</button></div>
+    <div class="row" id="songRow" hidden style="margin-top:8px"><label class="filebtn" id="songLbl">Choose a song from your phone<input type="file" accept="audio/*" id="songFile" hidden></label></div>
+    <h3>Background sound</h3><div class="seg" id="ambSeg"></div><p class="note" id="ambNote"></p>
+    <h3>Sound mixer</h3><p class="note">Volumes for the whole story.</p>
+    <div class="mix"><label>Music <output id="mxMo"></output><input type="range" min="0" max="1.5" step="0.05" id="mxM"></label><label>Voices <output id="mxVo"></output><input type="range" min="0" max="2" step="0.05" id="mxV"></label><label>Sound effects <output id="mxSo"></output><input type="range" min="0" max="1.5" step="0.05" id="mxS"></label><label>Background sounds <output id="mxAo"></output><input type="range" min="0" max="1.5" step="0.05" id="mxA"></label></div>
   </div>
   <div class="tab" id="tab-voice">
     <h3>Voices on this device</h3>
@@ -193,6 +201,7 @@ output{font-weight:600;color:var(--mute)}
     <div id="vList"></div>
   </div>
 </section>
+<section class="tldock" id="tlDock" hidden aria-label="Timeline"><div class="tldHead" id="tldHead"><div id="tldInfo"></div></div><div id="tlDockBody"></div></section>
 </main>
 
 <style>
@@ -224,21 +233,74 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
 .tplc button.armed{border-color:var(--red);background:light-dark(#ffe4de,#3a1d1a)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;transition:transform .25s;max-width:90vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
+/* ---------- landscape phone: editor layout ---------- */
 @media (orientation:landscape) and (max-height:640px){
- body{height:100dvh;overflow:hidden}
- .top{padding:4px 12px;gap:8px}.brand{font-size:18px}.brand svg{width:28px;height:28px}.brand small{display:none}
- #pname,.top button{min-height:36px;padding-top:2px;padding-bottom:2px}
- .app{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;padding:8px 10px;height:calc(100dvh - 46px);max-width:none;align-items:stretch}
- .stageCol,.panel{overflow-y:auto;height:100%;position:static;overscroll-behavior:contain}
- .stageCol{padding-bottom:12px;display:flex;flex-direction:column}.stageCol>.stageWrap{order:1}.stageCol>.transport{order:2}.stageCol>.tools{order:3}.stageCol>.selbar{order:4}.stageCol>.scenes{order:5}
- .stageWrap{border-radius:14px;padding:4px}#cv{border-radius:10px}
- .tools{margin-top:8px}.tools button{min-height:38px;font-size:14px}
- .transport{margin-top:8px}.transport button{min-height:40px;font-size:14px}
- .scn{width:92px}.scn.add{min-height:72px}.hint{display:none}
- .tabs{position:sticky;top:0;z-index:4}.tabs button{min-height:42px}
- .selbar2{top:46px}
- .sheet{align-items:center}.sheetBox{border-radius:20px;max-height:94dvh}
+ html,body{height:100dvh;overflow:hidden}
+ .top{height:50px;padding:5px 8px;gap:6px;flex-wrap:nowrap}
+ .brand>div{display:none}.brand svg{width:30px;height:30px}
+ #menuBtn{order:1;min-height:38px;padding:2px 12px;font-size:14px}
+ #pname{order:2;flex:1 1 90px;min-height:38px;font-size:15px;padding:4px 10px}
+ .lbar{order:3;display:flex;gap:5px;align-items:center;flex:none}
+ .lbar .tools,.lbar .transport{display:contents}
+ .lbar button{min-height:38px;min-width:40px;border-radius:10px;border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:13px;padding:2px 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;margin:0}
+ .lbar button:disabled{opacity:.38}.lbar .ic{width:18px;height:18px}
+ .lbar #undoBtn,.lbar #redoBtn,.lbar #helpBtn,.lbar #stopBtn{padding:2px 8px}
+ .lbar #undoBtn .bl,.lbar #redoBtn .bl,.lbar #helpBtn .bl,.lbar #stopBtn .bl{display:none}
+ .lbar #playScene{background:#fff!important;color:var(--red)!important;border:0!important}.lbar #exportBtn{background:#1f1a26!important;color:#fff!important;border:0!important}.lbar #playAll{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important}
+ .lbar #undoBtn{order:1}.lbar #redoBtn{order:2}.lbar #playScene{order:3;margin-left:6px}.lbar #playAll{order:4}.lbar #stopBtn{order:5}.lbar #exportBtn{order:6}.lbar #helpBtn{order:7}
+ .app{display:grid;grid-template-columns:60px minmax(0,1fr) clamp(272px,36vw,400px);grid-template-rows:minmax(0,1fr);grid-template-areas:"rail stage panel";gap:8px;padding:6px 8px 6px 6px;height:calc(100dvh - 50px);max-width:none;margin:0}
+ .rail{grid-area:rail;overflow-y:auto;overscroll-behavior:contain}
+ .rail .tabs{display:flex;flex-direction:column;gap:3px;background:none}
+ .rail .tabs button,.rail .tabs button.landonly{display:flex;min-height:44px;border:0;border-radius:12px;padding:4px 2px;font-size:10.5px;line-height:1.1;color:var(--mute);background:var(--card);border-bottom:0}
+ .rail .tabs .ic{width:19px;height:19px}.rail .tabs button.on{background:var(--red);color:#fff}
+ .stageCol{grid-area:stage;display:flex;flex-direction:column;min-height:0;gap:6px;position:static}
+ #stageArea{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+ .stageWrap{padding:4px;border-radius:12px;flex:none}#cv{border-radius:9px}
+ .stageCol .scenes{flex:none;padding:0 0 2px;gap:6px}.scn{width:84px;font-size:11px;padding:3px;gap:1px}.scn.add{min-height:0;font-size:13px}
+ .hint{display:none}
+ .panel{grid-area:panel;display:flex;flex-direction:column;min-height:0;border-radius:14px}
+ .panel>.tab{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 16px}
+ .panel>.tab:not(.on){display:none}
+ #panelTop{flex:none;padding:8px 8px 0}#panelTop .selbar{margin:0;padding:6px;gap:5px}
+ #panelTop .selbar input{flex-basis:90px;min-height:38px}#panelTop .selbar button,#panelTop .selbar select{min-height:38px;font-size:13px;padding:2px 8px}
+ #panelTop .selbar img{width:30px;height:30px}#panelTop .selbar select{flex:1 1 100px}#panelTop .selbar{max-height:132px;overflow-y:auto}
+ #viewSeg{display:none}.scriptHead{margin-bottom:6px}.scriptHead h3{font-size:16px}
+ .addrow{gap:6px}.addrow button{min-height:42px;font-size:14px;border-radius:10px}
+ .stbar{margin-top:8px}.stbar button{min-height:36px;font-size:13px;padding:2px 12px}
+ .capbar{margin-top:8px}.capbar .seg button{min-height:36px;font-size:13px;padding:2px 10px}
+ h3{font-size:16px;margin:12px 0 6px}
+ .step{padding:2px 2px 2px 4px}.st-body{font-size:14px;min-height:40px}.st-ctl button{width:30px;height:38px}
+ .selbar2{top:0}
+ .cchip{flex-wrap:wrap;gap:6px}.cchip span{flex:1 1 55%}.cchip button{flex:1 1 auto;min-height:36px;font-size:13px}
+ .cgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.cbtn img{width:60px;height:60px}
+ .bgGrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+ /* timeline docked along the bottom */
+ .app.tlmode{grid-template-rows:minmax(0,1fr) minmax(160px,56%);grid-template-areas:"rail stage panel" "rail tl tl"}
+ .tldock{grid-area:tl;display:flex;flex-direction:column;min-height:0;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+ .tldHead{flex:none;display:flex;align-items:center;gap:8px;padding:3px 6px;border-bottom:2px solid var(--line);background:var(--soft)}
+ .tldHead .scenes{flex:1;padding:0;gap:5px;min-width:0;order:1}#tldInfo{order:2;flex:none}#tldInfo .tlhead{display:flex;align-items:center;gap:6px}#tldInfo .tlhead span{font-size:13px}#tldInfo button{width:34px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--card);font-weight:800}.tldHead .scn{width:auto;display:flex;flex-direction:row;align-items:center;gap:5px;padding:2px 8px 2px 2px;min-height:30px;border-width:2px}
+ .tldHead .scn img{width:38px;height:21px;aspect-ratio:auto}.tldHead .scn.add{padding:2px 10px}
+ #tlDockBody{flex:1;min-height:0;display:flex;flex-direction:column}
+ #tlDockBody #tl{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;padding:3px 6px 4px}
+ #tlDockBody #tl>.note{display:none}#tlDockBody .tlhead{flex:none;gap:6px}#tlDockBody .tlhead span{font-size:13px}#tlDockBody .tlhead button{width:38px;height:32px}
+ #tlDockBody .tl{flex:1;min-height:0;overflow:auto;margin-top:4px}
+ #tlDockBody .tl{margin-top:0}#tlDockBody .tlrow{min-height:28px}#tlDockBody .tlruler{min-height:20px}#tlDockBody .tlrow .ln{width:84px;font-size:11px}#tlDockBody .tlrow .ln img{width:20px;height:20px}
+ #tlDockBody .blk{top:3px;height:22px;line-height:16px;font-size:11px}
+ /* sheets: centred, wide, forms in two columns */
+ .sheet{align-items:center}.sheetBox{width:min(840px,96vw);border-radius:20px;max-height:94dvh;padding-bottom:12px}
+ .sheetHead{padding:10px 0 6px}.sheetHead b{font-size:18px}
+ #sheetBody.f2{column-count:2;column-gap:20px}
+ #sheetBody.f2>*{break-inside:avoid}#sheetBody.f2>label:first-child,#sheetBody.f2>.fg:first-child{margin-top:0}
+ #sheetBody.f2>.row:last-child,#sheetBody.f2>label.chk:nth-last-child(2){column-span:all}
  .upbar,.pickbar{max-width:520px}
+ .tcard{max-width:380px}
+ .app.tlmode #tab-story .addrow button{min-height:34px;font-size:13px}.app.tlmode #tab-story .scriptHead{margin-bottom:4px}.app.tlmode #tab-story{padding-top:6px}
+}
+@media (orientation:landscape) and (max-height:640px) and (max-width:820px){
+ .lbar #playAll .bl{display:none}.brand{display:none}
+}
+
+
 }
 .upbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:560px;margin:0 auto}
 .upbar[hidden]{display:none}
@@ -257,7 +319,8 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
 #tl{margin-top:12px}.tlhead{display:flex;align-items:center;gap:6px}.tlhead span{flex:1;font-size:14px}.tlhead button{width:44px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:18px}
 .tl{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:var(--bg);margin-top:6px}
 .tlrow{display:flex;min-height:46px;border-bottom:1px solid var(--line)}.tlrow:last-child{border-bottom:0}
-.tlrow .ln{position:sticky;left:0;z-index:2;flex:none;width:86px;padding:4px 6px;font-size:12px;font-weight:800;background:var(--card);border-right:2px solid var(--line);display:flex;align-items:center;overflow-wrap:anywhere;line-height:1.1}
+.tlrow .ln img{width:24px;height:24px;flex:none}.tlrow .ln span{overflow:hidden;text-overflow:ellipsis}.tlruler .ln span{font-size:10px;color:var(--mute);font-weight:700}.tlruler .lt{cursor:pointer}
+.tlrow .ln{gap:4px;position:sticky;left:0;z-index:2;flex:none;width:96px;padding:4px 6px;font-size:12px;font-weight:800;background:var(--card);border-right:2px solid var(--line);display:flex;align-items:center;overflow-wrap:anywhere;line-height:1.1}
 .tlrow .lt{position:relative;flex:none}.tlruler{min-height:26px}.tlruler .lt span{position:absolute;top:0;height:100%;border-left:1px solid var(--line);font-size:11px;color:var(--mute);padding-left:3px}
 .ph{position:absolute;top:0;bottom:-900px;width:3px;background:var(--red);z-index:3;pointer-events:none}
 .blk{position:absolute;top:5px;height:36px;border-radius:8px;color:#fff;font-size:12px;font-weight:700;padding:3px 14px 3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;touch-action:none;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.2);line-height:30px}
@@ -1176,7 +1239,7 @@ function stepText(s){
  if(s.k==='fx')return`<b>${FX_LABEL[s.fx]||s.fx}</b>${s.who?' on '+nm(s.who):''}<em>${(+s.dur).toFixed(1)}s</em>`;
  return s.text?`<b>Title card</b> “${esc(s.text)}”<em>${s.dur}s</em>`:`<b>Pause</b><em>${s.dur}s</em>`}
 let SELMODE=false,SELS=new Set(),CLIP=null;try{CLIP=JSON.parse(localStorage.getItem('kt_clip')||'null')}catch(e){}
-function renderStory(){const sc=cur(),el=$('#steps');$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));if(VIEW==='timeline'&&SELMODE)SELMODE=false;el.hidden=VIEW==='timeline';$('#tl').hidden=VIEW!=='timeline';$('#selMode').hidden=VIEW==='timeline';if(VIEW==='timeline')renderTimeline();
+function renderStory(){const sc=cur(),el=$('#steps');if(LANDQ.matches&&TABNOW==='timeline')VIEW='timeline';$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));if(VIEW==='timeline'&&SELMODE)SELMODE=false;el.hidden=VIEW==='timeline';$('#tl').hidden=VIEW!=='timeline';$('#selMode').hidden=VIEW==='timeline';if(VIEW==='timeline')renderTimeline();
  $('#selMode').classList.toggle('on',SELMODE);$('#selMode').textContent=SELMODE?'Done selecting':'Select steps';$('#pasteBtn').hidden=!(CLIP&&CLIP.steps&&CLIP.steps.length)||SELMODE;if(CLIP&&CLIP.steps)$('#pasteBtn').textContent=`Paste ${CLIP.steps.length} step${CLIP.steps.length>1?'s':''}`;
  $('#selBar').hidden=!SELMODE;if(SELMODE)$('#selCount').textContent=SELS.size?`${SELS.size} selected`:'Tap steps to select them';
  el.classList.toggle('selecting',SELMODE);
@@ -1210,7 +1273,7 @@ function updTransport(){$('#stopBtn').disabled=!playing;$('#playScene').disabled
 
 /* ============ sheet (forms) ============ */
 let onClose=null;
-function openSheet(title,html,bind){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;onClose=null;if(bind)bind($('#sheetBody'))}
+function openSheet(title,html,bind){$('#sheetTitle').textContent=title;$('#sheetBody').className=/^(New|Edit) (dialogue|action|effect)|^Title card|^Edit title/.test(title)?'f2':'';$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;onClose=null;if(bind)bind($('#sheetBody'))}
 function closeSheet(){$('#sheet').hidden=true;guideX=null;if(onClose){const f=onClose;onClose=null;f()}}
 $('#sheetX').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!exporting)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden&&!exporting)closeSheet()});
@@ -1263,10 +1326,10 @@ const durOf=id=>media[id]&&media[id].buf?media[id].buf.duration.toFixed(1)+'s':'
 
 function openSay(i){if(!needCast())return;const old=i>=0?cur().steps[i]:{k:'say',who:sel&&plOf(sel)?sel:cur().place[0].c,text:'',lang:'en'};let audio=old.audio||null,tgOn=!!old.raw;
  openSheet(i>=0?'Edit dialogue':'New dialogue',`<label>Who speaks<select id="f-who">${castOpts(old.who)}</select></label>
- <label>Language</label><div class="seg" id="f-lang"><button data-v="en">English</button><button data-v="ta">தமிழ்</button></div>
+ <div class="fg"><label>Language</label><div class="seg" id="f-lang"><button data-v="en">English</button><button data-v="ta">தமிழ்</button></div></div>
  <label>What they say<textarea id="f-text" rows="3" placeholder="Type the line">${esc(old.raw||old.text)}</textarea></label>
  <div id="taBox" hidden><label class="chk"><input type="checkbox" id="f-tg"> Type Tamil with English letters (amma → அம்மா)</label><p class="tapv" id="f-tapv" aria-live="polite"></p><p class="note" id="f-tatip">Tips: N = ண, L = ள, R = ற, zh = ழ. Long vowels: aa, ee, oo. E = ஏ, O = ஓ.</p></div>
- <label>Voice</label><div class="seg" id="f-src"><button data-v="tts">Text to speech</button><button data-v="rec">My own recording</button></div>
+ <div class="fg"><label>Voice</label><div class="seg" id="f-src"><button data-v="tts">Text to speech</button><button data-v="rec">My own recording</button></div></div>
  <div id="recBox"><div class="row"><button id="f-rec" class="recbtn">Record</button><label class="filebtn">Use audio file<input type="file" accept="audio/*" capture id="f-file" hidden></label></div>
   <label class="chk"><input type="checkbox" id="f-trim" checked> Remove silence at the start and end</label>
   <p class="note" id="f-recst"></p><div class="row" id="f-rtools" style="margin-top:0"><button id="f-trimnow">Trim silence now</button></div></div>
@@ -1441,16 +1504,19 @@ function stepDur(s){if(s.k==='say'){const m=s.audio&&media[s.audio];if(m&&m.buf)
 function schedule(sc){let t=.3;const items=[];for(const b of batchesOf(sc.steps)){const st=t;let mx=0;for(const s of b){const d=stepDur(s);items.push({s,start:st,dur:d});mx=Math.max(mx,d)}t=st+mx+.2}return{items,total:t+.5}}
 function blkLabel(s){if(s.k==='say')return'“'+s.text+'”';if(s.k==='act')return(ACT_LABEL[s.action]||s.action)+(s.target?' '+(castById(s.target)?.name||''):'');if(s.k==='fx')return s.fx==='atmos'?(ATM_LABEL[s.what]||'')+(s.on===false?' off':' on'):FX_LABEL[s.fx]||s.fx;return s.text?'Title: '+s.text:'Pause'}
 function renderTimeline(){const el=$('#tl'),sc=cur();if(!sc.steps.length){el.innerHTML='<p class="empty">No steps yet. Add dialogue and actions, then see them here on a time ruler.</p>';return}
- const {items,total}=schedule(sc);if(!PPSset){const avail=(el.clientWidth||$('.panel').clientWidth||360)-100;PPS=clamp(avail/total,22,90)}const wpx=Math.ceil(total*PPS)+40,ids=sc.place.map(p=>p.c).filter(id=>castById(id));
- const lanes=[...ids.map(id=>({id,name:castById(id).name})),{id:'_fx',name:'Effects & titles'}];
+ const {items,total}=schedule(sc);if(!PPSset){const avail=(el.clientWidth||$('.panel').clientWidth||360)-110;PPS=clamp(avail/total,18,90)}const wpx=Math.ceil(total*PPS)+40,ids=sc.place.map(p=>p.c).filter(id=>castById(id));
+ const lanes=[...ids.map(id=>({id,name:castById(id).name,img:thumbOf(castById(id))})),{id:'_fx',name:'Effects & titles'}];
  const laneOf=s=>s.k==='say'||s.k==='act'?(ids.includes(s.who)?s.who:'_fx'):'_fx';
  let ticks='';for(let x=0;x<=total;x++)ticks+=`<span style="left:${x*PPS}px">${x%5===0?x+'s':''}</span>`;
- el.innerHTML=`<div class="tlhead"><span>Scene length about <b>${Math.round(total)} s</b></span><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button></div>
+ const docked=el.parentNode&&el.parentNode.id==='tlDockBody',head=`<div class="tlhead"><span>${docked?'':'Scene length about '}<b>${Math.round(total)} s</b></span><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button></div>`;
+ if(docked)$('#tldInfo').innerHTML=head;
+ el.innerHTML=`${docked?'':head}
  <p class="note">Tap a block to change it. Drag a block to move it earlier or later. Drag its right edge to make it longer or shorter.</p>
- <div class="tl"><div class="tlrow tlruler"><div class="ln"></div><div class="lt" style="width:${wpx}px">${ticks}<i id="tlph" class="ph" hidden></i></div></div>
- ${lanes.map(l=>`<div class="tlrow"><div class="ln">${esc(l.name)}</div><div class="lt" style="width:${wpx}px">${items.filter(it=>laneOf(it.s)===l.id).map(it=>{const i=sc.steps.indexOf(it.s);return`<div class="blk k-${it.s.k}" data-i="${i}" data-id="${it.s.id}" style="left:${it.start*PPS}px;width:${Math.max(18,it.dur*PPS-2)}px"><span>${esc(blkLabel(it.s))}</span>${it.s.k==='say'?'':`<i class="rh" data-rs="${i}" aria-label="Change length"></i>`}</div>`}).join('')}</div></div>`).join('')}</div>`}
+ <div class="tl"><div class="tlrow tlruler"><div class="ln"><span>Tap to play</span></div><div class="lt" style="width:${wpx}px">${ticks}<i id="tlph" class="ph" hidden></i></div></div>
+ ${lanes.map(l=>`<div class="tlrow"><div class="ln">${l.img?`<img src="${l.img}" alt="">`:''}<span>${esc(l.name)}</span></div><div class="lt" style="width:${wpx}px">${items.filter(it=>laneOf(it.s)===l.id).map(it=>{const i=sc.steps.indexOf(it.s);return`<div class="blk k-${it.s.k}" data-i="${i}" data-id="${it.s.id}" style="left:${it.start*PPS}px;width:${Math.max(18,it.dur*PPS-2)}px"><span>${esc(blkLabel(it.s))}</span>${it.s.k==='say'?'':`<i class="rh" data-rs="${i}" aria-label="Change length"></i>`}</div>`}).join('')}</div></div>`).join('')}</div>`}
 (function(){const el=$('#tl');let drag=null;
- el.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z){PPSset=true;PPS=clamp(PPS*(z.dataset.z==='+'?1.3:1/1.3),25,220);renderTimeline()}});
+ $('#tldHead').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z){PPSset=true;PPS=clamp(PPS*(z.dataset.z==='+'?1.3:1/1.3),15,220);renderTimeline()}});
+ el.addEventListener('click',e=>{const ru=e.target.closest('.tlruler .lt');if(ru&&!playing){const tt=(e.clientX-ru.getBoundingClientRect().left)/PPS,{items}=schedule(cur());const it=items.filter(x=>x.start+x.dur>=tt).sort((a,b)=>a.start-b.start)[0];if(it)play(false,cur().steps.indexOf(it.s));return}const z=e.target.closest('[data-z]');if(z){PPSset=true;PPS=clamp(PPS*(z.dataset.z==='+'?1.3:1/1.3),25,220);renderTimeline()}});
  el.addEventListener('pointerdown',e=>{if(playing)return;const rh=e.target.closest('.rh'),blk=e.target.closest('.blk');if(!blk)return;const i=+blk.dataset.i,s=cur().steps[i];if(!s)return;
   drag={mode:rh?'resize':'move',i,s,x0:e.clientX,blk,w0:blk.offsetWidth,moved:false,dur0:+s.dur||stepDur(s)};try{blk.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0;if(Math.abs(dx)>8)drag.moved=true;if(!drag.moved)return;
@@ -1465,7 +1531,24 @@ function renderTimeline(){const el=$('#tl'),sc=cur();if(!sc.steps.length){el.inn
 function tlTick(){if(VIEW!=='timeline'||!playing)return;const ph=$('#tlph');if(!ph)return;ph.hidden=false;ph.style.left=Math.max(0,(now()-sceneT0)*PPS)+'px'}
 
 /* ============ events ============ */
-function switchTab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t))}
+/* ---------- layout: portrait page or landscape editor ---------- */
+const LANDQ=matchMedia('(orientation:landscape) and (max-height:640px)');
+let TABNOW='story';
+const PH=new Map();
+function moveTo(el,dest){if(!el||!dest||el.parentNode===dest&&dest.lastElementChild===el)return;if(!PH.has(el)){const c=document.createComment('slot');el.parentNode.insertBefore(c,el);PH.set(el,c)}dest.append(el)}
+function moveBack(el){const c=el&&PH.get(el);if(c&&el.previousSibling!==c)c.parentNode.insertBefore(el,c.nextSibling)}
+function fitStage(){const sw=$('.stageWrap');if(!LANDQ.matches){sw.style.width='';return}const r=$('#stageArea').getBoundingClientRect();if(!r.width||!r.height)return;sw.style.width=Math.max(160,Math.floor(Math.min(r.width,(r.height-8)*16/9+8)))+'px'}
+function applyLayout(){const land=LANDQ.matches;document.documentElement.classList.toggle('land',land);
+ const tools=$('.tools'),tr=$('.transport'),tabs=$('.tabs'),sb=$('#selbar');
+ if(land){moveTo(tools,$('#lbar'));moveTo(tr,$('#lbar'));moveTo(tabs,$('#rail'));moveTo(sb,$('#panelTop'))}else{[tools,tr,tabs,sb].forEach(moveBack)}
+ if(!land&&TABNOW==='timeline'){TABNOW='story';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='story'))}
+ const tlm=land&&TABNOW==='timeline';$('.app').classList.toggle('tlmode',tlm);$('#tlDock').hidden=!tlm;
+ if(tlm){moveTo($('#scenes'),$('#tldHead'));moveTo($('#tl'),$('#tlDockBody'))}else{moveBack($('#scenes'));moveBack($('#tl'))}
+ requestAnimationFrame(fitStage)}
+function switchTab(t){if(t==='timeline'){VIEW='timeline';TABNOW='timeline';t='story'}else{TABNOW=t;if(t==='story'&&LANDQ.matches)VIEW='list'}try{localStorage.setItem('kt_view',VIEW)}catch(e){}
+ $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TABNOW));$$('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));applyLayout();if(t==='story')renderStory()}
+try{LANDQ.addEventListener('change',()=>{if(LANDQ.matches&&VIEW==='timeline'&&TABNOW==='story')TABNOW='timeline';$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TABNOW));applyLayout();renderStory()})}catch(e){}
+new ResizeObserver(()=>fitStage()).observe($('#stageArea'));
 $$('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 $('#addSay').onclick=()=>openSay(-1);$('#addAct').onclick=()=>openAct(-1);$('#addFx').onclick=()=>openFx(-1);$('#addTitle').onclick=()=>openTitle(-1);
 $('#capSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.cap=b.dataset.v;save();renderStory()};
@@ -1696,6 +1779,7 @@ $('#tNext').onclick=()=>tourShow(tourI+1);$('#tSkip').onclick=()=>tourShow(-1);$
 addEventListener('resize',()=>{if(tourI>=0&&!$('#tour').hidden)tourShow(tourI)});
 
 /* ============ start ============ */
+if(LANDQ.matches&&VIEW==='timeline')TABNOW='timeline';applyLayout();
 resetRT(false);renderAll();updTransport();requestAnimationFrame(frame);loadMedia();
 histReset();flushSave(true);
 if(AB&&AB.fileEndIn&&autoBackupOn()){let day='';try{day=localStorage.getItem('kt_lastbackup_day')||''}catch(e){}if(day!==todayStr()){const tryBk=()=>{if(playing||exporting)setTimeout(tryBk,60000);else backupNow(true)};setTimeout(tryBk,20000)}}
