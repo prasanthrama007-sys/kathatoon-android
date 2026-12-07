@@ -1,0 +1,63 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore signing key
+        run: base64 -d keystore/release.keystore.b64 > app/kathatoon.keystore
+
+      - name: Build APK
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk KathaToon.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KathaToon-apk
+          path: KathaToon.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: KathaToon 1.0.${{ github.run_number }}
+          body: |
+            Download **KathaToon.apk** below on your Android phone, open it, and allow installing from this source when asked.
+          files: KathaToon.apk
+          make_latest: true
+
+      - name: Save build log on failure
+        if: failure()
+        shell: bash
+        run: |
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git checkout -B build-log
+          touch build.log
+          git add -f build.log
+          git commit -m "Build log for run ${{ github.run_number }}" || true
+          git push -f origin build-log
