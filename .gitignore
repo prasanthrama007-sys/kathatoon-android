@@ -3,5 +3,6 @@ build/
 app/build/
 local.properties
 app/kathatoon.keystore
+app/upload.keystore
 *.iml
 .idea/

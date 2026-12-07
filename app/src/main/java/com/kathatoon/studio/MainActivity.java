@@ -17,7 +17,10 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.util.Base64;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -89,7 +92,22 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences("kathatoon", MODE_PRIVATE);
         web = new WebView(this);
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFFE5412D);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and keyboard.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
+            }
+            return insets;
+        });
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -315,6 +333,8 @@ public class MainActivity extends Activity {
                 o.put("name", versionName());
                 o.put("hasToken", !prefs.getString("gh_token", "").isEmpty());
                 o.put("repo", REPO);
+                o.put("updater", BuildConfig.UPDATER);
+                o.put("store", BuildConfig.FLAVOR);
             } catch (Exception ignored) {
             }
             return o.toString();
@@ -329,11 +349,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void checkUpdate() {
+            if (!BuildConfig.UPDATER) return;
             new Thread(MainActivity.this::doCheck).start();
         }
 
         @JavascriptInterface
         public void downloadUpdate(final String assetUrl) {
+            if (!BuildConfig.UPDATER) return;
             new Thread(() -> doDownload(assetUrl)).start();
         }
 
@@ -539,6 +561,7 @@ public class MainActivity extends Activity {
     }
 
     private void install() {
+        if (!BuildConfig.UPDATER) return;
         File f = updateFile;
         if (f == null || !f.exists()) return;
         if (!getPackageManager().canRequestPackageInstalls()) {
@@ -672,6 +695,8 @@ public class MainActivity extends Activity {
         if (l.endsWith(".json")) return "application/json";
         if (l.endsWith(".png")) return "image/png";
         if (l.endsWith(".svg")) return "image/svg+xml";
+        if (l.endsWith(".woff2")) return "font/woff2";
+        if (l.endsWith(".txt")) return "text/plain";
         return "application/octet-stream";
     }
 
@@ -698,12 +723,16 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
+    private void handleBack() {
         web.evaluateJavascript("window.__back?String(window.__back()):'false'", v -> {
             if (v == null || !v.contains("true")) finish();
         });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBack();
     }
 
     @Override

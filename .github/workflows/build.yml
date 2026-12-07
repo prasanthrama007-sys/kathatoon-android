@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android app
 
 on:
   push:
@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,24 +23,42 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
 
-      - name: Restore signing key
-        run: base64 -d keystore/release.keystore.b64 > app/kathatoon.keystore
+      - name: Restore signing keys
+        run: |
+          base64 -d keystore/release.keystore.b64 > app/kathatoon.keystore
+          if [ -n "$UPLOAD_KEY_PASSWORD" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in keystore/upload.keystore.enc -out app/upload.keystore -pass env:UPLOAD_KEY_PASSWORD
+          fi
 
-      - name: Build APK
+      - name: Build APK (GitHub version, updates itself)
         shell: bash
         run: |
           set -o pipefail
-          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle assembleDirectRelease --no-daemon --stacktrace 2>&1 | tee build.log
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk KathaToon.apk
+      - name: Build Play Store bundle (.aab)
+        if: env.UPLOAD_KEY_PASSWORD != ''
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle bundlePlayRelease --no-daemon --stacktrace 2>&1 | tee -a build.log
+
+      - name: Name the files
+        run: |
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk KathaToon.apk
+          if [ -f app/build/outputs/bundle/playRelease/app-play-release.aab ]; then
+            cp app/build/outputs/bundle/playRelease/app-play-release.aab KathaToon-PlayStore.aab
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: KathaToon-apk
-          path: KathaToon.apk
+          name: KathaToon
+          path: |
+            KathaToon.apk
+            KathaToon-PlayStore.aab
+          if-no-files-found: warn
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -47,7 +67,10 @@ jobs:
           name: KathaToon 1.0.${{ github.run_number }}
           body: |
             ${{ github.event.head_commit.message }}
-          files: KathaToon.apk
+          files: |
+            KathaToon.apk
+            KathaToon-PlayStore.aab
+          fail_on_unmatched_files: false
           make_latest: true
 
       - name: Save build log on failure

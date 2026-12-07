@@ -6,30 +6,57 @@ def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
 
 android {
     namespace 'com.kathatoon.studio'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.kathatoon.studio'
         minSdk 26
-        targetSdk 34
+        targetSdk 36
         versionCode runNumber
         versionName "1.0.${runNumber}"
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
     signingConfigs {
-        release {
+        // Key for the version installed from GitHub (in-app updates need the same key every time).
+        direct {
             storeFile file('kathatoon.keystore')
             storePassword 'kathatoon'
             keyAlias 'kathatoon'
             keyPassword 'kathatoon'
             storeType 'pkcs12'
         }
+        // Upload key for Google Play. It is decrypted only during the build, from the
+        // UPLOAD_KEY_PASSWORD secret; Google Play then signs the app with its own key.
+        upload {
+            storeFile file('upload.keystore')
+            storePassword System.getenv('UPLOAD_KEY_PASSWORD') ?: ''
+            keyAlias 'upload'
+            keyPassword System.getenv('UPLOAD_KEY_PASSWORD') ?: ''
+            storeType 'pkcs12'
+        }
+    }
+
+    flavorDimensions = ['store']
+    productFlavors {
+        direct {
+            dimension 'store'
+            buildConfigField 'boolean', 'UPDATER', 'true'
+            signingConfig signingConfigs.direct
+        }
+        play {
+            dimension 'store'
+            buildConfigField 'boolean', 'UPDATER', 'false'
+            signingConfig signingConfigs.upload
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
         }
     }
 
