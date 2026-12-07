@@ -224,6 +224,22 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
 .tplc button.armed{border-color:var(--red);background:light-dark(#ffe4de,#3a1d1a)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;transition:transform .25s;max-width:90vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
+@media (orientation:landscape) and (max-height:640px){
+ body{height:100dvh;overflow:hidden}
+ .top{padding:4px 12px;gap:8px}.brand{font-size:18px}.brand svg{width:28px;height:28px}.brand small{display:none}
+ #pname,.top button{min-height:36px;padding-top:2px;padding-bottom:2px}
+ .app{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;padding:8px 10px;height:calc(100dvh - 46px);max-width:none;align-items:stretch}
+ .stageCol,.panel{overflow-y:auto;height:100%;position:static;overscroll-behavior:contain}
+ .stageCol{padding-bottom:12px;display:flex;flex-direction:column}.stageCol>.stageWrap{order:1}.stageCol>.transport{order:2}.stageCol>.tools{order:3}.stageCol>.selbar{order:4}.stageCol>.scenes{order:5}
+ .stageWrap{border-radius:14px;padding:4px}#cv{border-radius:10px}
+ .tools{margin-top:8px}.tools button{min-height:38px;font-size:14px}
+ .transport{margin-top:8px}.transport button{min-height:40px;font-size:14px}
+ .scn{width:92px}.scn.add{min-height:72px}.hint{display:none}
+ .tabs{position:sticky;top:0;z-index:4}.tabs button{min-height:42px}
+ .selbar2{top:46px}
+ .sheet{align-items:center}.sheetBox{border-radius:20px;max-height:94dvh}
+ .upbar,.pickbar{max-width:520px}
+}
 .upbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:560px;margin:0 auto}
 .upbar[hidden]{display:none}
 .sheet.picking{display:none!important}
