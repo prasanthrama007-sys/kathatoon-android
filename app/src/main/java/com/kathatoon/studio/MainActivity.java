@@ -4,12 +4,15 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -39,10 +42,14 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * KathaToon Studio: hosts the animation studio page in a WebView and gives it
@@ -55,6 +62,11 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + HOST + "/index.html";
     private static final int REQ_FILE = 11;
     private static final int REQ_MIC = 12;
+    private static final String REPO = "prasanthrama007-sys/kathatoon-android";
+
+    private SharedPreferences prefs;
+    private volatile boolean pendingInstall = false;
+    private volatile File updateFile;
 
     private WebView web;
     private TextToSpeech tts;
@@ -75,6 +87,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        prefs = getSharedPreferences("kathatoon", MODE_PRIVATE);
         web = new WebView(this);
         setContentView(web);
 
@@ -295,6 +308,41 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String appInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("code", versionCode());
+                o.put("name", versionName());
+                o.put("hasToken", !prefs.getString("gh_token", "").isEmpty());
+                o.put("repo", REPO);
+            } catch (Exception ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void setToken(String t) {
+            String v = t == null ? "" : t.trim();
+            if (v.isEmpty()) prefs.edit().remove("gh_token").apply();
+            else prefs.edit().putString("gh_token", v).apply();
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            new Thread(MainActivity.this::doCheck).start();
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate(final String assetUrl) {
+            new Thread(() -> doDownload(assetUrl)).start();
+        }
+
+        @JavascriptInterface
+        public void installUpdate() {
+            runOnUiThread(MainActivity.this::install);
+        }
+
+        @JavascriptInterface
         public boolean fileBegin(String name, String mime) {
             try {
                 closeOut();
@@ -333,6 +381,156 @@ public class MainActivity extends Activity {
                 return "shared";
             }
             return saveToStorage(f, outName, mime);
+        }
+    }
+
+    /* ---------- app updates from GitHub releases ---------- */
+    private long versionCode() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
+        }
+    }
+
+    private HttpURLConnection openUrl(String url, String accept, boolean auth) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("Accept", accept);
+        c.setRequestProperty("User-Agent", "KathaToon-App");
+        c.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+        String tok = prefs.getString("gh_token", "");
+        if (auth && !tok.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + tok);
+        return c;
+    }
+
+    private void doCheck() {
+        JSONObject r = new JSONObject();
+        try {
+            r.put("current", versionCode());
+            HttpURLConnection c = openUrl("https://api.github.com/repos/" + REPO + "/releases/latest",
+                    "application/vnd.github+json", true);
+            int code = c.getResponseCode();
+            r.put("status", code);
+            if (code == 200) {
+                JSONObject j = new JSONObject(new String(readStream(c.getInputStream()), "UTF-8"));
+                String tag = j.optString("tag_name");
+                r.put("tag", tag);
+                r.put("notes", j.optString("body"));
+                Matcher m = Pattern.compile("(\\d+)$").matcher(tag);
+                r.put("latest", m.find() ? Long.parseLong(m.group(1)) : 0);
+                JSONArray as = j.optJSONArray("assets");
+                if (as != null) {
+                    for (int i = 0; i < as.length(); i++) {
+                        JSONObject a = as.getJSONObject(i);
+                        if (a.optString("name").endsWith(".apk")) {
+                            r.put("asset", a.optString("url"));
+                            r.put("size", a.optLong("size"));
+                            break;
+                        }
+                    }
+                }
+                r.put("ok", true);
+            } else {
+                r.put("ok", false);
+            }
+            c.disconnect();
+        } catch (Exception e) {
+            try {
+                r.put("ok", false);
+                r.put("error", String.valueOf(e.getMessage()));
+            } catch (Exception ignored) {
+            }
+        }
+        js("window.__updateInfo&&window.__updateInfo(" + r + ")");
+    }
+
+    private void doDownload(String apiUrl) {
+        try {
+            HttpURLConnection c = openUrl(apiUrl, "application/octet-stream", true);
+            c.setInstanceFollowRedirects(false);
+            int code = c.getResponseCode();
+            int hops = 0;
+            while ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && hops++ < 6) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                c = openUrl(loc, "application/octet-stream", false);
+                c.setInstanceFollowRedirects(false);
+                code = c.getResponseCode();
+            }
+            if (code != 200) {
+                js("window.__updateFail&&window.__updateFail('GitHub answered " + code + "')");
+                return;
+            }
+            long total = c.getContentLengthLong();
+            File dir = new File(getCacheDir(), "updates");
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            File f = new File(dir, "KathaToon-update.apk");
+            try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(f)) {
+                byte[] buf = new byte[65536];
+                long done = 0;
+                int n, last = -1;
+                while ((n = in.read(buf)) > 0) {
+                    os.write(buf, 0, n);
+                    done += n;
+                    if (total > 0) {
+                        int pct = (int) (done * 100 / total);
+                        if (pct != last) {
+                            last = pct;
+                            js("window.__updateProgress&&window.__updateProgress(" + pct + ")");
+                        }
+                    }
+                }
+            }
+            c.disconnect();
+            updateFile = f;
+            js("window.__updateProgress&&window.__updateProgress(100)");
+            runOnUiThread(this::install);
+        } catch (Exception e) {
+            js("window.__updateFail&&window.__updateFail(" + JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+        }
+    }
+
+    private void install() {
+        File f = updateFile;
+        if (f == null || !f.exists()) return;
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            pendingInstall = true;
+            js("window.__updateNeedsPermission&&window.__updateNeedsPermission()");
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+        pendingInstall = false;
+        try {
+            Uri u = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            js("window.__updateFail&&window.__updateFail('the installer could not open')");
+        }
+    }
+
+    private static byte[] readStream(InputStream in) throws IOException {
+        try (InputStream i = in; ByteArrayOutputStream bo = new ByteArrayOutputStream()) {
+            copy(i, bo);
+            return bo.toByteArray();
         }
     }
 
@@ -481,6 +679,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        if (pendingInstall && getPackageManager().canRequestPackageInstalls()) install();
     }
 
     @Override

@@ -46,7 +46,7 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: KathaToon 1.0.${{ github.run_number }}
           body: |
-            Download **KathaToon.apk** below on your Android phone, open it, and allow installing from this source when asked.
+            ${{ github.event.head_commit.message }}
           files: KathaToon.apk
           make_latest: true
 
