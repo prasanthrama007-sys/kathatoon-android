@@ -380,7 +380,43 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> share(f, mime));
                 return "shared";
             }
-            return saveToStorage(f, outName, mime);
+            return saveToStorage(f, outName, mime, "");
+        }
+
+        @JavascriptInterface
+        public String fileEndIn(String folder) {
+            try {
+                outStream.close();
+                outStream = null;
+            } catch (Exception e) {
+                return "error";
+            }
+            String sub = folder == null ? "" : folder.replaceAll("[^A-Za-z0-9 _-]", "");
+            return saveToStorage(outFile, outName, outMime, sub);
+        }
+
+        @JavascriptInterface
+        public void pruneBackups(int keep) {
+            if (Build.VERSION.SDK_INT < 29) return;
+            try {
+                Uri coll = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                String rel = Environment.DIRECTORY_DOWNLOADS + "/KathaToon/Backups/";
+                try (android.database.Cursor c = getContentResolver().query(coll,
+                        new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                        new String[]{rel, "KathaToon-backup-%"},
+                        MediaStore.MediaColumns.DATE_ADDED + " DESC")) {
+                    int i = 0;
+                    if (c != null) {
+                        while (c.moveToNext()) {
+                            if (i++ >= keep) {
+                                getContentResolver().delete(android.content.ContentUris.withAppendedId(coll, c.getLong(0)), null, null);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -562,7 +598,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private String saveToStorage(File f, String name, String mime) {
+    private String saveToStorage(File f, String name, String mime, String sub) {
         try {
             boolean video = mime != null && mime.startsWith("video");
             if (Build.VERSION.SDK_INT >= 29) {
@@ -570,7 +606,8 @@ public class MainActivity extends Activity {
                 cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                 cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
                 cv.put(MediaStore.MediaColumns.RELATIVE_PATH,
-                        (video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_DOWNLOADS) + "/KathaToon");
+                        (video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_DOWNLOADS) + "/KathaToon"
+                                + (sub == null || sub.isEmpty() ? "" : "/" + sub));
                 Uri collection = video
                         ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
                         : MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -583,9 +620,9 @@ public class MainActivity extends Activity {
                 }
                 //noinspection ResultOfMethodCallIgnored
                 f.delete();
-                return video ? "Movies/KathaToon (Gallery)" : "Download/KathaToon";
+                return video ? "Movies/KathaToon (Gallery)" : "Download/KathaToon" + (sub == null || sub.isEmpty() ? "" : "/" + sub);
             } else {
-                File dir = new File(getExternalFilesDir(null), "KathaToon");
+                File dir = new File(getExternalFilesDir(null), "KathaToon" + (sub == null || sub.isEmpty() ? "" : "/" + sub));
                 //noinspection ResultOfMethodCallIgnored
                 dir.mkdirs();
                 File dst = new File(dir, name);
@@ -594,7 +631,7 @@ public class MainActivity extends Activity {
                 }
                 //noinspection ResultOfMethodCallIgnored
                 f.delete();
-                runOnUiThread(() -> share(dst, mime));
+                if (sub == null || sub.isEmpty()) runOnUiThread(() -> share(dst, mime));
                 return dst.getAbsolutePath();
             }
         } catch (Exception e) {
