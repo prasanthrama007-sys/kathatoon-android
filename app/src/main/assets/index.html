@@ -100,6 +100,7 @@ h4{margin:14px 0 6px;font-size:15px;color:var(--mute)}
 .add-say{background:var(--teal)}.add-act{background:var(--red)}.add-fx{background:var(--plum)}.add-title{background:#4a4156}
 .capbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .capbar span{font-weight:700;font-size:14px;color:var(--mute)}
+.steps[hidden],#tl[hidden]{display:none}
 .steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .step{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px;align-items:center;background:var(--bg);border-radius:12px;padding:4px 4px 4px 6px;border-left:5px solid var(--teal)}
 .step.k-act{border-left-color:var(--red)}.step.k-fx{border-left-color:var(--plum)}.step.k-title{border-left-color:#7b7286}
@@ -1419,12 +1420,12 @@ function openCreator(castId,baseType){
  })}
 
 /* ============ timeline view ============ */
-let VIEW='list',PPS=70,sceneT0=0;try{VIEW=localStorage.getItem('kt_view')||'list'}catch(e){}
+let VIEW='list',PPS=70,PPSset=false,sceneT0=0;try{VIEW=localStorage.getItem('kt_view')||'list'}catch(e){}
 function stepDur(s){if(s.k==='say'){const m=s.audio&&media[s.audio];if(m&&m.buf)return m.buf.duration/((VFX[castById(s.who)?.vfx]||VFX.normal).rate);const c=castById(s.who);return Math.max(1,(s.text||'').length*(s.lang==='ta'?.085:.065)/(c?.rate||1)+.4)}return Math.max(.2,+s.dur||1)}
 function schedule(sc){let t=.3;const items=[];for(const b of batchesOf(sc.steps)){const st=t;let mx=0;for(const s of b){const d=stepDur(s);items.push({s,start:st,dur:d});mx=Math.max(mx,d)}t=st+mx+.2}return{items,total:t+.5}}
 function blkLabel(s){if(s.k==='say')return'“'+s.text+'”';if(s.k==='act')return(ACT_LABEL[s.action]||s.action)+(s.target?' '+(castById(s.target)?.name||''):'');if(s.k==='fx')return s.fx==='atmos'?(ATM_LABEL[s.what]||'')+(s.on===false?' off':' on'):FX_LABEL[s.fx]||s.fx;return s.text?'Title: '+s.text:'Pause'}
 function renderTimeline(){const el=$('#tl'),sc=cur();if(!sc.steps.length){el.innerHTML='<p class="empty">No steps yet. Add dialogue and actions, then see them here on a time ruler.</p>';return}
- const {items,total}=schedule(sc),wpx=Math.ceil(total*PPS)+40,ids=sc.place.map(p=>p.c).filter(id=>castById(id));
+ const {items,total}=schedule(sc);if(!PPSset){const avail=(el.clientWidth||$('.panel').clientWidth||360)-100;PPS=clamp(avail/total,22,90)}const wpx=Math.ceil(total*PPS)+40,ids=sc.place.map(p=>p.c).filter(id=>castById(id));
  const lanes=[...ids.map(id=>({id,name:castById(id).name})),{id:'_fx',name:'Effects & titles'}];
  const laneOf=s=>s.k==='say'||s.k==='act'?(ids.includes(s.who)?s.who:'_fx'):'_fx';
  let ticks='';for(let x=0;x<=total;x++)ticks+=`<span style="left:${x*PPS}px">${x%5===0?x+'s':''}</span>`;
@@ -1433,7 +1434,7 @@ function renderTimeline(){const el=$('#tl'),sc=cur();if(!sc.steps.length){el.inn
  <div class="tl"><div class="tlrow tlruler"><div class="ln"></div><div class="lt" style="width:${wpx}px">${ticks}<i id="tlph" class="ph" hidden></i></div></div>
  ${lanes.map(l=>`<div class="tlrow"><div class="ln">${esc(l.name)}</div><div class="lt" style="width:${wpx}px">${items.filter(it=>laneOf(it.s)===l.id).map(it=>{const i=sc.steps.indexOf(it.s);return`<div class="blk k-${it.s.k}" data-i="${i}" data-id="${it.s.id}" style="left:${it.start*PPS}px;width:${Math.max(18,it.dur*PPS-2)}px"><span>${esc(blkLabel(it.s))}</span>${it.s.k==='say'?'':`<i class="rh" data-rs="${i}" aria-label="Change length"></i>`}</div>`}).join('')}</div></div>`).join('')}</div>`}
 (function(){const el=$('#tl');let drag=null;
- el.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z){PPS=clamp(PPS*(z.dataset.z==='+'?1.3:1/1.3),25,220);renderTimeline()}});
+ el.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z){PPSset=true;PPS=clamp(PPS*(z.dataset.z==='+'?1.3:1/1.3),25,220);renderTimeline()}});
  el.addEventListener('pointerdown',e=>{if(playing)return;const rh=e.target.closest('.rh'),blk=e.target.closest('.blk');if(!blk)return;const i=+blk.dataset.i,s=cur().steps[i];if(!s)return;
   drag={mode:rh?'resize':'move',i,s,x0:e.clientX,blk,w0:blk.offsetWidth,moved:false,dur0:+s.dur||stepDur(s)};try{blk.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0;if(Math.abs(dx)>8)drag.moved=true;if(!drag.moved)return;
