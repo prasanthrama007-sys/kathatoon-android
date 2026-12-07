@@ -70,7 +70,7 @@ button:disabled{opacity:.45;cursor:default}
     <input id="sbName" aria-label="Character name">
     <button id="sbFlip">Flip</button><button id="sbSm" aria-label="Make smaller">−</button><button id="sbLg" aria-label="Make bigger">+</button>
     <select id="sbExpr" aria-label="Face"></select>
-    <button id="sbHide">Visible at start</button><button id="sbDel">Remove</button>
+    <button id="sbHide">Visible at start</button><button id="sbLook">Edit look</button><button id="sbDel">Remove</button>
   </div>
   <div class="transport">
     <button id="playScene" class="pri">Play scene</button>
@@ -200,6 +200,23 @@ video{width:100%;border-radius:12px;background:#000;display:block}
 .tplc button.armed{border-color:var(--red);background:light-dark(#ffe4de,#3a1d1a)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;transition:transform .25s;max-width:90vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
+</style>
+<style>
+.crwrap{position:relative;margin-bottom:6px}
+#crCv{width:100%;max-width:300px;display:block;margin:0 auto;border-radius:16px;aspect-ratio:440/400}
+.crbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.crbtns button{min-height:40px;padding:2px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.crf{margin:12px 0}.crf>span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0}
+.sw button.on{box-shadow:0 0 0 3px var(--red)}
+.sw input[type=color]{width:44px;height:40px;border:2px solid var(--line);border-radius:10px;padding:2px;background:var(--card)}
+.crpre{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.crpre button{flex:none;width:72px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:2px;display:grid;justify-items:center}
+.crpre img{width:56px;height:56px}.crpre small{font-size:11px;font-weight:700;line-height:1.1}
+.cbtn.mk{border-style:dashed;border-color:var(--red);color:var(--red);align-content:center;min-height:110px}
+.cbtn .plus{font-size:34px;line-height:1;font-weight:800}
+.libit{display:grid;gap:4px}.libdel{border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;min-height:32px}
 </style>
 <div class="sheet" id="sheet" hidden><div class="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheetHead"><b id="sheetTitle"></b><button id="sheetX">Close</button></div><div id="sheetBody"></div></div></div>
 <div id="toast" role="status"></div>
@@ -363,9 +380,12 @@ function drawHuman(g,p,st,t){
   g.fillStyle=p.skin;g.fillRect(-lw*.45,shY-r*.45,lw*.9,r*.55);
   for(const s of[-1,1])ell(g,s*r*.97,hy+r*.05,r*.16,r*.22,p.skin,OUT,1.5);
   ell(g,0,hy,r*.98,r*1.02,p.skin,OUT,2);
+  const ph=p.photo&&media[p.photo]&&media[p.photo].img,hasPh=!!(ph&&ph.complete&&ph.naturalWidth);
+  if(hasPh){g.save();g.beginPath();g.ellipse(0,hy,r*.98,r*1.02,0,0,PI*2);g.clip();const iw=ph.naturalWidth,ih=ph.naturalHeight,k=(p.pz||1)*r*2.1/Math.min(iw,ih);g.drawImage(ph,-iw*k/2-(p.px||0)*r,hy-ih*k/2-(p.py||0)*r,iw*k,ih*k);g.restore();ell(g,0,hy,r*.98,r*1.02,null,OUT,2)}
   if(p.mask==='hero'){g.fillStyle='#111';rr(g,-r*.86,hy-r*.34,r*1.72,r*.46,r*.2);g.fill()}
   if(p.beard){const lb=p.longBeard;g.fillStyle=p.beard;g.beginPath();g.moveTo(-r*.82,hy+r*.05);g.quadraticCurveTo(-r*.6,hy+r*(lb?2.1:1.4),0,hy+r*(lb?2.3:1.5));g.quadraticCurveTo(r*.6,hy+r*(lb?2.1:1.4),r*.82,hy+r*.05);g.quadraticCurveTo(r*.5,hy+r*.64,0,hy+r*.68);g.quadraticCurveTo(-r*.5,hy+r*.64,-r*.82,hy+r*.05);g.fill()}
-  face(g,0,hy,r,st,{glow:p.glow,fangs:p.fangs,blush:kid});
+  if(hasPh){const m=st.mouth||0;if(m>.06)ell(g,0,hy+r*.5,r*.22,r*.04+m*r*.22,'#5c1622','rgba(0,0,0,.55)',1.5)}
+  else face(g,0,hy,r,st,{glow:p.glow,fangs:p.fangs,blush:kid});
   if(p.mus){g.fillStyle=p.beard||p.hairC||'#111';g.beginPath();g.moveTo(0,hy+r*.3);g.quadraticCurveTo(-r*.3,hy+r*.22,-r*.44,hy+r*.42);g.quadraticCurveTo(-r*.2,hy+r*.36,0,hy+r*.38);g.quadraticCurveTo(r*.2,hy+r*.36,r*.44,hy+r*.42);g.quadraticCurveTo(r*.3,hy+r*.22,0,hy+r*.3);g.fill()}
   if(p.nose){g.fillStyle=p.skin;g.strokeStyle=OUT;g.lineWidth=1.5;g.beginPath();g.moveTo(r*.04,hy-r*.02);g.lineTo(r*.42,hy+r*.3);g.lineTo(r*.04,hy+r*.26);g.fill();g.stroke()}
   if(p.bindi)ell(g,0,hy-r*.44,r*.06,r*.06,'#dc2626');
@@ -590,10 +610,10 @@ function idb(){return new Promise(res=>{try{const q=indexedDB.open('kathatoon',1
 async function idbPut(k,v){try{const d=DB||await idb();if(d)d.transaction('m','readwrite').objectStore('m').put(v,k)}catch(e){}}
 async function idbGet(k){try{const d=DB||await idb();if(!d)return null;return await new Promise(r=>{const q=d.transaction('m').objectStore('m').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
 async function regMedia(id,blob){const m={blob,url:URL.createObjectURL(blob)};media[id]=m;
- if(blob.type.startsWith('image')){m.img=new Image();m.img.src=m.url}
+ if(blob.type.startsWith('image')){m.img=new Image();m.img.onload=()=>{if(P&&P.cast.some(c=>c.look&&c.look.photo===id)){renderCast();renderSelBar();renderVoices()}if(LIB.some(l=>l.look&&l.look.photo===id))renderCatalog()};m.img.src=m.url}
  else{try{ensureAC();m.buf=await AC.decodeAudioData(await blob.arrayBuffer())}catch(e){m.bad=true}}return m}
 async function addMedia(blob){const id='m'+uid();await regMedia(id,blob);idbPut(id,blob);return id}
-async function loadMedia(){const ids=new Set();P.scenes.forEach(s=>{if(s.bgImg)ids.add(s.bgImg);s.steps.forEach(x=>x.audio&&ids.add(x.audio))});for(const id of ids){if(media[id])continue;const b=await idbGet(id);if(b)await regMedia(id,b)}renderScenes();renderSceneTab()}
+async function loadMedia(){const ids=new Set();P.cast.forEach(c=>c.look&&c.look.photo&&ids.add(c.look.photo));LIB.forEach(l=>l.look&&l.look.photo&&ids.add(l.look.photo));P.scenes.forEach(s=>{if(s.bgImg)ids.add(s.bgImg);s.steps.forEach(x=>x.audio&&ids.add(x.audio))});for(const id of ids){if(media[id])continue;const b=await idbGet(id);if(b)await regMedia(id,b)}renderScenes();renderSceneTab()}
 
 /* ============ project model & templates ============ */
 function C(type,name,o={}){const t=TY[type];return{id:'c'+uid(),type,name,pitch:t.v.pitch,rate:t.v.rate,ven:'',vta:'',vfx:'normal',...o}}
@@ -638,7 +658,12 @@ if(!P||!Array.isArray(P.scenes)||!P.scenes.length)P=TPL.lamp.make();
 const cur=()=>P.scenes[si];
 const castById=id=>P.cast.find(c=>c.id===id);
 const plOf=id=>cur().place.find(p=>p.c===id);
-const tyOf=id=>TY[castById(id)?.type]||T[0];
+const LT=new WeakMap(),LTH=new WeakMap();
+function lookType(c){const base=TY[c.type]||T[0];if(!c.look)return base;let t=LT.get(c.look);if(!t){t={...base,p:c.look};LT.set(c.look,t)}return t}
+const tyOf=id=>{const c=castById(id);return c?lookType(c):T[0]};
+function thumbOf(c){if(!c.look)return TH[c.type];let u=LTH.get(c.look);if(!u){u=thumbChar(lookType(c));const ph=c.look.photo&&media[c.look.photo];if(!c.look.photo||(ph&&ph.img&&ph.img.complete))LTH.set(c.look,u)}return u}
+let LIB=[];try{LIB=JSON.parse(localStorage.getItem('kathatoon_lib')||'[]')}catch(e){LIB=[]}
+function saveLib(){try{localStorage.setItem('kathatoon_lib',JSON.stringify(LIB))}catch(e){}}
 let saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('kathatoon_v1',JSON.stringify(P))}catch(e){}},300)}
 
@@ -810,7 +835,7 @@ function renderStory(){const sc=cur(),el=$('#steps');
  $$('#capSeg button').forEach(b=>b.classList.toggle('on',(P.cap||'bubble')===b.dataset.v))}
 function renderScenes(){$('#scenes').innerHTML=P.scenes.map((s,i)=>`<button class="scn${i===si?' on':''}" data-si="${i}"><img src="${s.bgImg&&media[s.bgImg]?media[s.bgImg].url:BTH[s.bg]||BTH.blank}" alt=""><span>Scene ${i+1}</span></button>`).join('')+`<button class="scn add" id="addScene">+ Scene</button>`}
 function renderCast(){const sc=cur();
- $('#castList').innerHTML=P.cast.length?P.cast.map(c=>{const on=sc.place.some(p=>p.c===c.id);return`<div class="cchip${sel===c.id?' sel':''}"><img src="${TH[c.type]}" alt=""><span>${esc(c.name)}</span><button data-place="${c.id}">${on?'Take off stage':'Put on stage'}</button></div>`}).join(''):'<p class="note">No characters yet. Pick one below.</p>'}
+ $('#castList').innerHTML=P.cast.length?P.cast.map(c=>{const on=sc.place.some(p=>p.c===c.id);return`<div class="cchip${sel===c.id?' sel':''}"><img src="${thumbOf(c)}" alt=""><span>${esc(c.name)}</span>${['h','an','bird'].includes(TY[c.type]?.k)?`<button data-look="${c.id}">Edit look</button>`:''}<button data-place="${c.id}">${on?'Off stage':'On stage'}</button></div>`}).join(''):'<p class="note">No characters yet. Pick one below.</p>'}
 function renderSceneTab(){const sc=cur();
  $('#bgGrid').innerHTML=Object.entries(BG).map(([k,b])=>`<button class="bgb${!sc.bgImg&&sc.bg===k?' on':''}" data-bg="${k}"><img src="${BTH[k]}" alt=""><span>${b.n}</span></button>`).join('')+(sc.bgImg&&media[sc.bgImg]?`<button class="bgb on" data-bg="__img"><img src="${media[sc.bgImg].url}" alt=""><span>Your picture</span></button>`:'');
  $$('#music button').forEach(b=>b.classList.toggle('on',(sc.music||'none')===b.dataset.v));
@@ -820,13 +845,13 @@ function vopts(list,val){return'<option value="">Automatic</option>'+list.map(v=
 function renderVoices(){if(!P)return;const en=VOICES.filter(isEn),ta=VOICES.filter(isTa);
  const taOk=ta.length||(AB&&AB.hasLang&&AB.hasLang('ta-IN'));
  $('#vStat').innerHTML=!AB&&!('speechSynthesis' in window)?'<span class="warn">This browser has no text to speech. Record your own voices instead.</span>':`${en.length} English and ${ta.length} Tamil voices found.`+(taOk?'':'<br><span class="warn">No Tamil voice found on this device. On Android: Settings → Text-to-speech → Google speech engine → Install voice data → Tamil. You can always record your own Tamil voice for each line.</span>');
- $('#vList').innerHTML=P.cast.map(c=>`<div class="vcard" data-c="${c.id}"><div class="vh"><img src="${TH[c.type]}" alt=""><b>${esc(c.name)}</b><button data-vt="en">Test</button><button data-vt="ta">சோதனை</button></div>
+ $('#vList').innerHTML=P.cast.map(c=>`<div class="vcard" data-c="${c.id}"><div class="vh"><img src="${thumbOf(c)}" alt=""><b>${esc(c.name)}</b><button data-vt="en">Test</button><button data-vt="ta">சோதனை</button></div>
  <div class="grid2"><label>Pitch <output>${(+c.pitch).toFixed(2)}</output><input type="range" min="0" max="2" step="0.05" value="${c.pitch}" data-k="pitch"></label>
  <label>Speed <output>${(+c.rate).toFixed(2)}</output><input type="range" min="0.5" max="1.6" step="0.05" value="${c.rate}" data-k="rate"></label>
  <label>English voice<select data-k="ven">${vopts(en,c.ven)}</select></label><label>Tamil voice<select data-k="vta">${vopts(ta,c.vta)}</select></label></div>
  <label>Effect on my recordings<select data-k="vfx">${Object.entries(VFX).map(([k,v])=>`<option value="${k}"${c.vfx===k?' selected':''}>${v.n}</option>`).join('')}</select></label></div>`).join('')||'<p class="note">Add characters to set their voices.</p>'}
 function renderSelBar(){const b=$('#selbar'),p=sel&&plOf(sel),c=sel&&castById(sel);if(!p||!c||playing){b.hidden=true;return}
- b.hidden=false;$('#sbImg').src=TH[c.type];$('#sbName').value=c.name;$('#sbExpr').value=p.expr||'normal';$('#sbHide').textContent=p.hidden?'Hidden at start':'Visible at start';$('#sbHide').classList.toggle('on',!!p.hidden)}
+ b.hidden=false;$('#sbImg').src=thumbOf(c);$('#sbLook').hidden=!['h','an','bird'].includes(TY[c.type]?.k);$('#sbName').value=c.name;$('#sbExpr').value=p.expr||'normal';$('#sbHide').textContent=p.hidden?'Hidden at start':'Visible at start';$('#sbHide').classList.toggle('on',!!p.hidden)}
 function renderAll(){$('#pname').value=P.name||'';renderScenes();renderStory();renderCast();renderSceneTab();renderVoices();renderSelBar()}
 function updTransport(){$('#stopBtn').disabled=!playing;$('#playScene').disabled=playing;$('#playAll').disabled=playing;$('#exportBtn').disabled=playing;$('#recdot').hidden=!exporting}
 
@@ -900,6 +925,94 @@ function openTitle(i){const old=i>=0?cur().steps[i]:{k:'title',text:'',dur:2.5};
   const build=()=>({id:old.id||uid(),k:'title',text:$('#t-text').value.trim(),dur:+$('#t-dur').value,together:$('#f-tog').checked});
   $('#f-prev').onclick=()=>preview(build());if($('#f-del'))$('#f-del').onclick=()=>delStep(i);$('#f-save').onclick=()=>commitStep(i,build())})}
 
+/* ============ character creator ============ */
+const SKINS=['#fde2cf','#f6caa2','#e7b07c','#c98a5a','#b9774a','#87522f','#5e3a22','#e3eaee','#9bc07a','#38bdf8','#b91c1c'];
+const PAL=['#111111','#3b2a1a','#7c2d12','#a16207','#e5e7eb','#f8fafc','#dc2626','#ec4899','#f97316','#facc15','#16a34a','#10b981','#0ea5e9','#2563eb','#7c3aed','#1f2937'];
+const AGES={kid:{h:.62,pitch:1.6,rate:1.05,n:'Kid'},teen:{h:.84,pitch:1.25,rate:1.02,n:'Teen'},adult:{h:1,pitch:1,rate:.95,n:'Adult'},elder:{h:.9,pitch:.72,rate:.82,n:'Elder'}};
+const HAIRS=[['short','Short'],['long','Long'],['bun','Bun'],['braid','Braid'],['spiky','Spiky'],['messy','Messy'],['bald','Bald'],['none','None']];
+const HATS=[['','None'],['crown','Crown'],['turban','Turban'],['cap','Cap'],['wizard','Wizard hat'],['witch','Witch hat']];
+const MASKS=[['','None'],['hero','Hero mask'],['ninja','Ninja mask']];
+const TOGS=[['mus','Mustache'],['beard','Beard'],['longBeard','Long beard'],['glasses','Glasses'],['bindi','Bindi'],['flower','Hair flower'],['nose','Big nose'],['fangs','Fangs'],['glow','Glowing eyes'],['horns','Horns'],['band','Headband'],['cape','Cape'],['wings','Wings'],['stick','Walking stick'],['wand','Magic wand'],['belt','Belt'],['bag','School bag'],['emblem','Chest badge'],['torn','Torn clothes'],['float','Floats'],['ghosty','Ghostly glow'],['smoke','Genie tail'],['bent','Bent back']];
+const TOGV={cape:'#dc2626',band:'#fde047',belt:'#3f2a12',glow:'#ff3b3b',bag:'#dc2626'};
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'#888888';
+function swRow(k,list,val,label){return`<div class="crf"><span>${label}</span><div class="sw" data-k="${k}">${list.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"${c===val?' class="on"':''}></button>`).join('')}<input type="color" value="${hex(val)}" aria-label="Pick any colour"></div></div>`}
+function chipRow(k,opts,val){return`<div class="chips" data-ck="${k}">${opts.map(([v,n])=>`<button data-v="${v}"${(val||'')===v?' class="on"':''}>${n}</button>`).join('')}</div>`}
+async function shrinkImage(file,max=360){const url=URL.createObjectURL(file),img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+function openCreator(castId,baseType){
+ const ex=castId?castById(castId):null,type=ex?ex.type:baseType,base=TY[type];if(!base)return;
+ const kind=base.k;const look=JSON.parse(JSON.stringify(ex&&ex.look?ex.look:base.p));
+ if(kind==='h'&&!look.age)look.age=look.h<.7?'kid':look.bent?'elder':look.h<.9?'teen':'adult';
+ const st={seed:1,expr:'happy',mouth:0,blink:false,act:null,talk:false,bn:now()+1};
+ const name0=ex?ex.name:(kind==='h'?'My character':base.n);
+ const human=kind==='h';
+ const styleOf=()=>!look.dress?'pants':look.long?'long':'short';
+ const body=human?`
+  <label>Name<input type="text" id="crName" value="${esc(name0)}" maxlength="40"></label>
+  <div class="crf"><span>Start from</span><div class="crpre">${T.filter(t=>t.k==='h').map(t=>`<button data-pre="${t.id}" aria-label="${t.n}"><img src="${TH[t.id]}" alt=""><small>${t.n}</small></button>`).join('')}</div></div>
+  <div class="crf"><span>Age</span>${chipRow('age',Object.entries(AGES).map(([k,a])=>[k,a.n]),look.age)}</div>
+  <div class="crf"><span>Clothes style</span>${chipRow('style',[['pants','Shirt & pants'],['short','Short dress'],['long','Long dress / saree']],styleOf())}</div>
+  <div class="crf"><span>Build</span>${chipRow('build',[['slim','Slim'],['broad','Strong']],look.broad?'broad':'slim')}</div>
+  ${swRow('skin',SKINS,look.skin,'Skin')}
+  <div class="crf"><span>Face photo</span><div class="row" style="margin-top:0"><label class="filebtn">${look.photo?'Change photo':'Use a photo'}<input type="file" accept="image/*" id="crPhoto" hidden></label>${look.photo?'<button id="crNoPhoto">Remove photo</button>':''}</div>
+   <div id="crPhAdj" ${look.photo?'':'hidden'}><div class="grid2"><label>Zoom<input type="range" id="crPz" min="0.6" max="3" step="0.05" value="${look.pz||1}"></label><label>Left / right<input type="range" id="crPx" min="-1" max="1" step="0.02" value="${look.px||0}"></label></div><label>Up / down<input type="range" id="crPy" min="-1" max="1" step="0.02" value="${look.py||0}"></label></div></div>
+  <div class="crf"><span>Hair</span>${chipRow('hair',HAIRS,look.hair||'none')}</div>
+  ${swRow('hairC',PAL,look.hairC,'Hair colour')}
+  ${swRow('shirt',PAL,look.shirt,'Top colour')}
+  ${swRow('pants',PAL,look.pants,'Pants colour')}
+  ${swRow('dress',PAL,look.dress||'#7c3aed','Dress colour')}
+  <div class="crf"><span>Hat</span>${chipRow('hat',HATS,look.hat||'')}</div>
+  ${swRow('hatC',PAL,look.hatC||'#facc15','Hat colour')}
+  <div class="crf"><span>Mask</span>${chipRow('mask',MASKS,look.mask||'')}</div>
+  <div class="crf"><span>Extras</span><div class="chips tg">${TOGS.map(([k,n])=>`<button data-t="${k}"${look[k]?' class="on"':''}>${n}</button>`).join('')}</div></div>
+  ${swRow('cape',PAL,typeof look.cape==='string'?look.cape:'#dc2626','Cape colour')}`
+ :`<label>Name<input type="text" id="crName" value="${esc(name0)}" maxlength="40"></label>
+  ${swRow('c',[...PAL,'#ea7a2a','#e0a43a','#b7835a','#9ca3af','#84a94c'],look.c,'Body colour')}
+  ${kind==='an'?swRow('c2',PAL,look.c2,'Belly colour'):''}
+  ${kind==='an'&&look.mane?swRow('mane',PAL,look.mane,'Mane colour'):''}
+  ${kind==='an'&&look.muz?swRow('muz',PAL,look.muz,'Snout colour'):''}`;
+ openSheet(ex?'Edit '+ex.name:'Create a character',`<div class="crwrap"><canvas id="crCv" width="440" height="400" aria-label="Character preview"></canvas>
+  <div class="crbtns">${EXPRS.slice(1,5).map(([k,n])=>`<button data-ex="${k}">${n}</button>`).join('')}<button data-ex="talk">Talk</button></div></div>
+  ${body}
+  <label class="chk"><input type="checkbox" id="crLib" ${ex?'':'checked'}> Save to My characters, to reuse in other stories</label>
+  <div class="row"><button id="crSave" class="pri">${ex?'Apply to '+esc(ex.name):'Add to stage'}</button></div>`,root=>{
+  const ty={...base,p:look};
+  const draw=()=>{const cvs=root.querySelector('#crCv');if(!cvs||$('#sheet').hidden)return;const x=cvs.getContext('2d'),t=now();
+   x.setTransform(1,0,0,1,0,0);const gr=x.createLinearGradient(0,0,0,cvs.height);gr.addColorStop(0,'#ffe9cc');gr.addColorStop(1,'#ffd49a');x.fillStyle=gr;x.fillRect(0,0,cvs.width,cvs.height);ell(x,cvs.width/2,cvs.height*.93,cvs.width*.3,14,'rgba(0,0,0,.12)');
+   if(st.act&&t-st.actStart>st.actDur){st.act=null;st.talk=false}
+   if(t>st.bn){st.blink=true;if(t>st.bn+.13){st.blink=false;st.bn=t+2+Math.random()*2}}
+   st.mouth=st.talk?clamp((Math.sin(t*17)*.5+.5)*(.55+.45*Math.sin(t*6.3)),0,1):0;
+   const h=hOf(ty)+30,w=wOf(ty)*1.3,k=Math.min(cvs.height*.84/h,cvs.width*.8/w);x.translate(cvs.width/2-(kind==='an'?w*.06*k:0),cvs.height*.93);x.scale(k,k);st.pose=poseOf(st,t,ty);drawFigure(x,ty,st,t);
+   requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);
+  root.querySelector('.crbtns').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;if(b.dataset.ex==='talk'){st.talk=true;st.act={action:'wave'};st.actStart=now();st.actDur=2.2}else st.expr=b.dataset.ex};
+  const mark=(wrap,sel_)=>wrap.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===sel_));
+  root.addEventListener('click',e=>{
+   const sw=e.target.closest('.sw button');if(sw){const k=sw.parentElement.dataset.k;look[k]=sw.dataset.c;if(k==='dress'&&styleOf()==='pants'){}if(k==='cape')look.cape=sw.dataset.c;mark(sw.parentElement,sw);sw.parentElement.querySelector('input').value=hex(sw.dataset.c);return}
+   const ch=e.target.closest('[data-ck] button');if(ch){const k=ch.parentElement.dataset.ck,v=ch.dataset.v;mark(ch.parentElement,ch);
+    if(k==='age'){const a=AGES[v];look.age=v;look.h=a.h;look.bent=v==='elder'?1:0;syncTog()}
+    else if(k==='style'){const dc=root.querySelector('[data-k=dress] input').value;if(v==='pants'){delete look.dress;delete look.long}else{look.dress=look.dress||dc;look.long=v==='long'?1:0}}
+    else if(k==='build')look.broad=v==='broad'?1:0;
+    else if(v)look[k]=v;else delete look[k];
+    return}
+   const tg=e.target.closest('.tg button');if(tg){const k=tg.dataset.t;if(look[k])delete look[k];else look[k]=k==='beard'?(look.hairC==='#111111'||!look.hairC?'#111':look.hairC):TOGV[k]||1;if(k==='longBeard'&&look.longBeard&&!look.beard)look.beard=look.hairC||'#e5e7eb';if(k==='cape'&&look.cape)look.cape=root.querySelector('[data-k=cape] input').value;syncTog();return}
+   const pre=e.target.closest('[data-pre]');if(pre){const keep={photo:look.photo,pz:look.pz,px:look.px,py:look.py};for(const k of Object.keys(look))delete look[k];Object.assign(look,JSON.parse(JSON.stringify(TY[pre.dataset.pre].p)));if(keep.photo){Object.assign(look,keep);look.hair='none'}look.age=look.h<.7?'kid':look.bent?'elder':look.h<.9?'teen':'adult';refreshChips();return}
+  });
+  root.addEventListener('input',e=>{const inp=e.target.closest('.sw input');if(inp){const w=inp.parentElement,k=w.dataset.k;look[k]=inp.value;mark(w,null);return}
+   if(e.target.id==='crPz')look.pz=+e.target.value;if(e.target.id==='crPx')look.px=+e.target.value;if(e.target.id==='crPy')look.py=+e.target.value});
+  function syncTog(){root.querySelectorAll('.tg button').forEach(b=>b.classList.toggle('on',!!look[b.dataset.t]))}
+  function refreshChips(){if(!human)return;const set=(k,v)=>{const w=root.querySelector(`[data-ck=${k}]`);if(w)w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v||'')))};
+   set('age',look.age);set('style',styleOf());set('build',look.broad?'broad':'slim');set('hair',look.hair||'none');set('hat',look.hat||'');set('mask',look.mask||'');syncTog();
+   root.querySelectorAll('.sw').forEach(w=>{const v=w.dataset.k==='cape'?(typeof look.cape==='string'?look.cape:null):look[w.dataset.k];w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===v));if(v)w.querySelector('input').value=hex(v)})}
+  const pf=root.querySelector('#crPhoto');if(pf)pf.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const blob=await shrinkImage(f);const id=await addMedia(blob);look.photo=id;look.pz=look.pz||1.1;look.px=look.px||0;look.py=look.py||0;if(look.hair&&look.hair!=='none'&&look.hair!=='long'){look.hair='none';refreshChips()}root.querySelector('#crPhAdj').hidden=false;toast('Photo added. Use the sliders to fit the face in the circle.')}catch(x){toast('That picture could not be used.')}};
+  const np=root.querySelector('#crNoPhoto');if(np)np.onclick=()=>{delete look.photo;root.querySelector('#crPhAdj').hidden=true;np.remove()};
+  root.querySelector('#crSave').onclick=()=>{
+   const name=root.querySelector('#crName').value.trim()||name0,clean=JSON.parse(JSON.stringify(look));let c=ex;
+   if(ex){ex.look=clean;ex.name=name}
+   else{c=C(type,name,{look:clean});if(human&&AGES[look.age]){c.pitch=+(AGES[look.age].pitch*(look.dress?1.15:1)).toFixed(2);c.rate=AGES[look.age].rate}placeNew(c)}
+   if(root.querySelector('#crLib').checked){const i=LIB.findIndex(l=>l.name===name&&l.type===type);const it={id:i>=0?LIB[i].id:'l'+uid(),name,type,look:JSON.parse(JSON.stringify(clean)),pitch:c.pitch,rate:c.rate,vfx:c.vfx};if(i>=0)LIB[i]=it;else LIB.unshift(it);saveLib();renderCatalog()}
+   save();resetRT(false);renderAll();closeSheet();toast(ex?name+' updated.':name+' is on the stage.')};
+ })}
+
 /* ============ events ============ */
 function switchTab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t))}
 $$('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
@@ -913,10 +1026,15 @@ $('#steps').onclick=e=>{const b=e.target.closest('button');if(!b||playing)return
 $('#scenes').onclick=e=>{const b=e.target.closest('button');if(!b||playing)return;
  if(b.id==='addScene'){const c=cur(),n=S(c.bg,{music:c.music,fx:{...c.fx},bgImg:c.bgImg,place:c.place.map(p=>({...p}))});P.scenes.splice(si+1,0,n);si++;save();sel=null;resetRT(false);renderAll();toast('New scene made with the same characters and background.');return}
  si=+b.dataset.si;sel=null;resetRT(false);renderAll()};
-$('#catalog').innerHTML=GROUPS.map(gn=>`<h4>${gn}</h4><div class="cgrid">${T.filter(t=>t.g===gn).map(t=>`<button class="cbtn" data-add="${t.id}"><img src="${TH[t.id]}" alt=""><span>${t.n}</span></button>`).join('')}</div>`).join('');
-$('#catalog').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||playing)return;const ty=TY[b.dataset.add];const same=P.cast.filter(c=>c.type===ty.id).length;const c=C(ty.id,ty.n+(same?' '+(same+1):''));P.cast.push(c);
- const n=cur().place.length;cur().place.push({c:c.id,x:180+((n*190)%640),y:ty.k==='ob'&&ty.p.float?GROUND-120:GROUND,s:1.3,flip:n%2===1,hidden:false,expr:'normal'});sel=c.id;save();resetRT(false);renderCast();renderVoices();renderSelBar();toast(c.name+' is on the stage. Drag to place, rename above the buttons.')};
-$('#castList').onclick=e=>{const b=e.target.closest('[data-place]');if(!b||playing)return;const id=b.dataset.place,sc=cur(),i=sc.place.findIndex(p=>p.c===id);
+function renderCatalog(){$('#catalog').innerHTML=`<h4>My characters</h4><div class="cgrid"><button class="cbtn mk" id="crNew"><span class="plus">+</span><span>Create your own</span></button>${LIB.map(l=>`<div class="libit"><button class="cbtn" data-lib="${l.id}"><img src="${thumbOf(l)}" alt=""><span>${esc(l.name)}</span></button><button class="libdel" data-libdel="${l.id}" aria-label="Remove ${esc(l.name)} from My characters">Remove</button></div>`).join('')}</div>`+GROUPS.map(gn=>`<h4>${gn}</h4><div class="cgrid">${T.filter(t=>t.g===gn).map(t=>`<button class="cbtn" data-add="${t.id}"><img src="${TH[t.id]}" alt=""><span>${t.n}</span></button>`).join('')}</div>`).join('')}
+renderCatalog();
+function placeNew(c){P.cast.push(c);const ty=lookType(c),n=cur().place.length;cur().place.push({c:c.id,x:180+((n*190)%640),y:ty.k==='ob'&&ty.p.float?GROUND-120:GROUND,s:1.3,flip:n%2===1,hidden:false,expr:'normal'});sel=c.id;save();resetRT(false);renderCast();renderVoices();renderSelBar()}
+$('#catalog').onclick=e=>{if(playing)return;
+ if(e.target.closest('#crNew')){openCreator(null,'youngman');return}
+ const del=e.target.closest('[data-libdel]');if(del){const l=LIB.find(x=>x.id===del.dataset.libdel);if(!del.dataset.arm){del.dataset.arm=1;del.textContent='Tap to confirm';setTimeout(()=>{del.dataset.arm='';del.textContent='Remove'},3000);return}LIB=LIB.filter(x=>x!==l);saveLib();renderCatalog();toast((l?.name||'Character')+' removed from My characters.');return}
+ const lb=e.target.closest('[data-lib]');if(lb){const l=LIB.find(x=>x.id===lb.dataset.lib);if(!l)return;const c=C(l.type,l.name,{look:JSON.parse(JSON.stringify(l.look)),pitch:l.pitch,rate:l.rate,vfx:l.vfx||'normal'});placeNew(c);toast(c.name+' is on the stage.');return}
+ const b=e.target.closest('[data-add]');if(!b)return;const ty=TY[b.dataset.add];const same=P.cast.filter(c=>c.type===ty.id).length;placeNew(C(ty.id,ty.n+(same?' '+(same+1):'')));toast(P.cast[P.cast.length-1].name+' is on the stage. Drag to place, rename above the buttons.')};
+$('#castList').onclick=e=>{const lk=e.target.closest('[data-look]');if(lk&&!playing){openCreator(lk.dataset.look);return}const b=e.target.closest('[data-place]');if(!b||playing)return;const id=b.dataset.place,sc=cur(),i=sc.place.findIndex(p=>p.c===id);
  if(i>=0){sc.place.splice(i,1);if(sel===id)sel=null}else{sc.place.push({c:id,x:300+Math.random()*360,y:GROUND,s:1.3,flip:false,hidden:false,expr:'normal'});sel=id}save();resetRT(false);renderCast();renderStory();renderSelBar()};
 $('#bgGrid').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b||b.dataset.bg==='__img')return;cur().bg=b.dataset.bg;cur().bgImg=null;save();renderSceneTab();renderScenes()};
 $('#bgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const id=await addMedia(f);cur().bgImg=id;save();renderSceneTab();renderScenes();e.target.value=''};
@@ -940,6 +1058,7 @@ $('#sbFlip').onclick=()=>{const p=plOf(sel);if(p){p.flip=!p.flip;RT[sel].flip=p.
 const resize=k=>{const p=plOf(sel);if(p){p.s=clamp(+(p.s*k).toFixed(2),.35,3);save()}};$('#sbSm').onclick=()=>resize(1/1.15);$('#sbLg').onclick=()=>resize(1.15);
 $('#sbExpr').onchange=e=>{const p=plOf(sel);if(p){p.expr=e.target.value;RT[sel].expr=p.expr;save()}};
 $('#sbHide').onclick=()=>{const p=plOf(sel);if(p){p.hidden=!p.hidden;RT[sel].hid=p.hidden;save();renderSelBar();if(p.hidden)toast('Hidden at start. Add an “appears” action to bring it in.')}};
+$('#sbLook').onclick=()=>{if(sel)openCreator(sel)};
 $('#sbDel').onclick=()=>{const sc=cur(),i=sc.place.findIndex(p=>p.c===sel);if(i>=0)sc.place.splice(i,1);sel=null;save();resetRT(false);renderCast();renderStory();renderSelBar()};
 
 /* stage pointer */
@@ -959,7 +1078,7 @@ $('#menuBtn').onclick=()=>{if(playing)stopAll();
   $('#saveProj').onclick=saveProject;$('#openProj').onchange=openProject})};
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
 function dataToBlob(d){const[h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream',bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
-async function saveProject(){const m={};for(const s of P.scenes){if(s.bgImg&&media[s.bgImg])m[s.bgImg]=await blobToData(media[s.bgImg].blob);for(const x of s.steps)if(x.audio&&media[x.audio])m[x.audio]=await blobToData(media[x.audio].blob)}
+async function saveProject(){const m={};for(const c of P.cast)if(c.look&&c.look.photo&&media[c.look.photo])m[c.look.photo]=await blobToData(media[c.look.photo].blob);for(const s of P.scenes){if(s.bgImg&&media[s.bgImg])m[s.bgImg]=await blobToData(media[s.bgImg].blob);for(const x of s.steps)if(x.audio&&media[x.audio])m[x.audio]=await blobToData(media[x.audio].blob)}
  await saveFile(JSON.stringify({kathatoon:1,project:P,media:m}),safeName()+'.json')}
 async function openProject(e){const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.project||!Array.isArray(d.project.scenes))throw 0;for(const[id,u]of Object.entries(d.media||{})){if(typeof u!=='string'||!u.startsWith('data:'))continue;const b=dataToBlob(u);await regMedia(id,b);idbPut(id,b)}P=d.project;si=0;sel=null;save();resetRT(false);renderAll();closeSheet();toast('Story opened.')}catch(x){toast('That file is not a KathaToon story file.')}}
 const safeName=()=>(P.name||'my story').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'my story';
