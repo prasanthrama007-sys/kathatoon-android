@@ -203,7 +203,7 @@ output{font-weight:600;color:var(--mute)}
     <div id="vList"></div>
   </div>
 </section>
-<section class="fbar" id="fbar" aria-label="Frames"><div class="fside"><button id="scnBtn">Scene 1</button><button id="tlToggle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M8 12h12M4 17h6M15 4v16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Timeline</button></div><div id="frames"></div></section>
+<section class="fbar" id="fbar" aria-label="Frames"><div class="fside"><button id="scnBtn">Scene 1</button><button id="frNew" class="frNew"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Frame</button></div><div id="frames"></div></section>
 <section class="tldock" id="tlDock" hidden aria-label="Timeline"><div class="tldHead" id="tldHead"><div id="tldInfo"></div><button id="tlClose">Frames</button></div><div id="tlDockBody"></div></section>
 </main>
 
@@ -266,7 +266,7 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
  .stageWrap{padding:4px;border-radius:12px;flex:none}#cv{border-radius:9px}
  .stageCol>.scenes{display:none}
  /* character pop-up menu */
- #toast{bottom:92px;font-size:14px;padding:8px 14px}
+ #toast{bottom:auto;top:58px;font-size:14px;padding:8px 14px}
  #cpop{position:absolute;z-index:6;display:grid;grid-template-columns:repeat(6,38px);gap:3px;padding:5px;background:var(--ink);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);transform:translate(-50%,-100%)}
  #cpop[hidden]{display:none}
  #cpop button{width:38px;height:38px;border-radius:9px;border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:9.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;line-height:1}
@@ -290,6 +290,10 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
  .fr.add{place-items:center;display:grid;grid-template-columns:1fr;border-style:dashed;border-top-width:2px;color:var(--red);font-weight:800;font-size:13px;width:78px}
  .fempty{align-self:center;color:var(--mute);font-size:13px;padding:0 8px}
  /* pop-overs */
+ #fAct{position:fixed;z-index:21;display:flex;align-items:center;gap:4px;padding:5px;background:var(--ink);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35)}#fAct[hidden]{display:none}
+ #fAct b{color:#fff;font-size:12px;padding:0 6px;white-space:nowrap}#fAct button{width:50px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}#fAct button:disabled{opacity:.3}#fAct .ic{width:18px;height:18px}#fAct button.danger{background:var(--red)}
+ .fr.picked{outline:3px solid var(--ink);outline-offset:1px}.fside #frNew{background:var(--red);color:#fff}
+ #addMenu .amHead{grid-column:1/-1;font-weight:800;font-size:13px;color:var(--mute);padding:0 2px}
  #addMenu,#scnPop{position:fixed;z-index:22;background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:8px;display:grid;gap:6px}
  #addMenu[hidden],#scnPop[hidden]{display:none}
  #addMenu{grid-template-columns:repeat(2,130px)}#addMenu button{min-height:42px;border-radius:10px;border:0;color:#fff;font-weight:800}
@@ -416,7 +420,8 @@ details summary{font-weight:800;cursor:pointer;min-height:40px;padding:8px 0}
 <div id="upbar" class="upbar" hidden role="status"><b></b><button id="upGo">Update</button><button id="upLater">Later</button></div>
 <div id="pickbar" class="pickbar" hidden role="status"><b></b><button id="pickCancel">Cancel</button></div>
 <div id="tour" hidden><div class="tring"></div><div class="tcard" role="dialog" aria-live="polite"><b id="tT"></b><p id="tP"></p><div class="tnav"><span id="tN"></span><button id="tSkip">Skip</button><button id="tNext" class="pri">Next</button></div></div></div>
-<div id="addMenu" hidden><button class="add-say" data-add2="say">+ Dialogue</button><button class="add-act" data-add2="act">+ Action</button><button class="add-fx" data-add2="fx">+ Effect</button><button class="add-title" data-add2="title">+ Title / pause</button></div>
+<div id="fAct" hidden><b id="fActN">Frame 1</b><button data-fa="edit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit</button><button data-fa="play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Play</button><button data-fa="ins"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Insert</button><button data-fa="dup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copy</button><button data-fa="left"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Move</button><button data-fa="right"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Move</button><button data-fa="del" class="danger"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Delete</button></div>
+<div id="addMenu" hidden><div class="amHead" id="amHead">New frame</div><button class="add-say" data-add2="say">+ Dialogue</button><button class="add-act" data-add2="act">+ Action</button><button class="add-fx" data-add2="fx">+ Effect</button><button class="add-title" data-add2="title">+ Title / pause</button></div>
 <div id="scnPop" hidden><div id="scnPopList"></div><div class="row"><button id="scnSet">Scene settings</button><button id="scnClose" class="pri">Done</button></div></div>
 <div id="drawerBg"></div>
 <div id="home" class="home" hidden><header class="hhead"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="20" rx="4" fill="#fff"/><path d="M3 10l6-7 5 1-6 7zM14 4l6 1-6 6h-6zM20 5l6 1-6 5h-6z" fill="#ffc23c"/><circle cx="13" cy="20" r="2.4" fill="#1f1a26"/><circle cx="21" cy="20" r="2.4" fill="#1f1a26"/><path d="M12 25q5 4 10 0" stroke="#1f1a26" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div>KathaToon<small>2D story studio</small></div></div><span class="hsp"></span><button id="hSettings">Backup and updates</button></header>
@@ -1130,7 +1135,7 @@ async function play(all,from){ensureAC();stopAll(true);playing=true;updTransport
   if(k<list.length-1){const tr=P.scenes[list[k+1]].trans||'fade';if(tr==='fade'){fadeA={f:fadeV,to:1,s:now(),d:.45};await sleep(480)}else{TRANS={img:snapStage(),kind:tr,s:now(),d:tr==='cut'?0:1}}}}
  if(id===runId&&exporting&&BRAND.outro){brandCard={k:'outro',s:now(),d:4};playSfx('bell');await sleep(4000);brandCard=null}
  if(id===runId)stopAll()}
-function stopAll(keep){runId++;playing=false;try{speechSynthesis.cancel()}catch(e){}SRCS.forEach(s=>{try{s.stop()}catch(e){}});SRCS.clear();stopMusic();stopAmb();BUB.clear();titleCard=null;brandCard=null;cam={z:1,x:W/2,y:H/2};camA=null;camF=null;TRANS=null;fadeV=0;fadeA=null;PROJ=[];markStep(null);if(!keep)resetRT(false);updTransport();renderSelBar()}
+function stopAll(keep){setTimeout(()=>{if(typeof renderFAct==='function')renderFAct()},0);runId++;playing=false;try{speechSynthesis.cancel()}catch(e){}SRCS.forEach(s=>{try{s.stop()}catch(e){}});SRCS.clear();stopMusic();stopAmb();BUB.clear();titleCard=null;brandCard=null;cam={z:1,x:W/2,y:H/2};camA=null;camF=null;TRANS=null;fadeV=0;fadeA=null;PROJ=[];markStep(null);if(!keep)resetRT(false);updTransport();renderSelBar()}
 function markStep(sid){$$('#steps .step, #tl .blk, #frames .fr').forEach(li=>{li.classList.toggle('now',li.dataset.id===sid);if(sid&&li.dataset.id===sid&&li.classList.contains('fr'))try{li.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}});if(sid===null){const ph=$('#tlph');if(ph)ph.hidden=true}}
 
 /* ============ particles & render ============ */
@@ -1335,8 +1340,8 @@ function updTransport(){$('#stopBtn').disabled=!playing;$('#playScene').disabled
 
 /* ============ sheet (forms) ============ */
 let onClose=null;
-function openSheet(title,html,bind){if(LANDQ.matches){closeDrawer();closePops();$('#cpop').hidden=true}$('#sheetTitle').textContent=title;$('#sheetBody').className=/^(New|Edit) (dialogue|action|effect)|^Title card|^Edit title/.test(title)?'f2':'';$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;onClose=null;if(bind)bind($('#sheetBody'))}
-function closeSheet(){$('#sheet').hidden=true;guideX=null;if(onClose){const f=onClose;onClose=null;f()}setTimeout(()=>{if(typeof renderCpop==='function')renderCpop()},0)}
+function openSheet(title,html,bind){if(LANDQ.matches){closeDrawer();{const k=INS;closePops();INS=k}$('#fAct').hidden=true;$('#cpop').hidden=true}$('#sheetTitle').textContent=title;$('#sheetBody').className=/^(New|Edit) (dialogue|action|effect)|^Title card|^Edit title/.test(title)?'f2':'';$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;onClose=null;if(bind)bind($('#sheetBody'))}
+function closeSheet(){$('#sheet').hidden=true;INS=-1;guideX=null;if(onClose){const f=onClose;onClose=null;f()}setTimeout(()=>{if(typeof renderCpop==='function')renderCpop()},0)}
 $('#sheetX').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!exporting)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden&&!exporting)closeSheet()});
 const castOpts=(val,none)=>(none?`<option value="">${none}</option>`:'')+cur().place.map(p=>castById(p.c)).filter(Boolean).map(c=>`<option value="${c.id}"${c.id===val?' selected':''}>${esc(c.name)}</option>`).join('');
@@ -1344,7 +1349,7 @@ const exprOpts=(val,keep)=>(keep?`<option value="">${keep}</option>`:'')+EXPRS.m
 const sfxOpts=val=>`<option value="auto"${!val||val==='auto'?' selected':''}>Automatic</option><option value="none"${val==='none'?' selected':''}>None</option>`+SFX_LIST.map(([k,n])=>`<option value="${k}"${k===val?' selected':''}>${n}</option>`).join('');
 function segBind(root,sel_,val,cb){const bs=[...root.querySelectorAll(sel_+' button')];const set=v=>{bs.forEach(b=>b.classList.toggle('on',b.dataset.v===v));cb&&cb(v)};bs.forEach(b=>b.onclick=()=>set(b.dataset.v));set(val);return()=>bs.find(b=>b.classList.contains('on'))?.dataset.v}
 function needCast(){if(!cur().place.length){toast('Put a character on the stage first.');openDrawer('cast');return false}return true}
-function commitStep(i,s){if(s.k==='act'&&PAIR.includes(s.action)&&!s.target){toast('Pick the other character in “Towards / at”.');return}const st=cur().steps;if(i<0)st.push(s);else st[i]=s;save();renderStory();closeSheet()}
+function commitStep(i,s){if(s.k==='act'&&PAIR.includes(s.action)&&!s.target){toast('Pick the other character in “Towards / at”.');return}const st=cur().steps;if(i<0){if(INS>=0&&INS<=st.length){st.splice(INS,0,s);FSEL=INS}else{st.push(s);FSEL=st.length-1}INS=-1}else st[i]=s;save();renderStory();closeSheet();if(FSEL>=0)setTimeout(()=>{const f=$(`#frames .fr[data-fi="${FSEL}"]`);if(f)try{f.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}renderFAct()},60)}
 function delStep(i){if(i>=0){cur().steps.splice(i,1);save();renderStory()}closeSheet()}
 function formRow(i){return`<label class="chk"><input type="checkbox" id="f-tog"> Play together with the step before</label><div class="row"><button id="f-prev">Preview</button>${i>=0?'<button id="f-dup">Duplicate</button><button id="f-del">Delete</button>':''}<button id="f-save" class="pri">Save step</button></div>`}
 let previewing=false;
@@ -1606,9 +1611,9 @@ function applyLayout(){const land=LANDQ.matches;document.documentElement.classLi
  const tlm=land&&TLON;$('.app').classList.toggle('tlmode',tlm);$('#tlDock').hidden=!tlm;
  if(tlm){moveTo($('#scenes'),$('#tldHead'));moveTo($('#tl'),$('#tlDockBody'))}else{moveBack($('#scenes'));moveBack($('#tl'))}
  requestAnimationFrame(fitStage)}
-function switchTab(t){if(t==='timeline'){if(LANDQ.matches){TLON=true;applyLayout();renderStory();return}VIEW='timeline';t='story'}TABNOW=t;if(t==='story'&&LANDQ.matches)VIEW='list';try{localStorage.setItem('kt_view',VIEW)}catch(e){}
+function switchTab(t){if(t==='timeline'){if(LANDQ.matches){openDrawer('story');return}VIEW='timeline';t='story'}TABNOW=t;if(t==='story'&&LANDQ.matches)VIEW='list';try{localStorage.setItem('kt_view',VIEW)}catch(e){}
  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TABNOW));$$('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));applyLayout();if(t==='story')renderStory()}
-try{LANDQ.addEventListener('change',()=>{if(LANDQ.matches&&VIEW==='timeline'){TLON=true;VIEW='list'}applyLayout();renderStory();renderCpop()})}catch(e){}
+try{LANDQ.addEventListener('change',()=>{if(LANDQ.matches&&VIEW==='timeline'){VIEW='list'}applyLayout();renderStory();renderCpop()})}catch(e){}
 new ResizeObserver(()=>fitStage()).observe($('#stageArea'));
 $$('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 $('#addSay').onclick=()=>openSay(-1);$('#addAct').onclick=()=>openAct(-1);$('#addFx').onclick=()=>openFx(-1);$('#addTitle').onclick=()=>openTitle(-1);
@@ -1832,7 +1837,7 @@ const TOUR_P=[['#cv',null,'Your stage','Tap a character to select it and drag it
 const TOUR_L=[['#cv',null,'Your stage','Tap a character to open its menu: Talk, Act, face, flip, size, look. Drag it to move it.'],
  ['#ltools',null,'Add to your story','Characters, backgrounds, props, stickers, effects, title text, music and voices are all here.'],
  ['#rtools',null,'Talk and act','The red mic records a line for the selected character. Type line uses text to speech in Tamil or English. Action makes them walk, fight, fly and more.'],
- ['#fbar',null,'Frames','Every line, action and effect is a frame, played left to right. Tap a frame to change it. Timeline shows them on a time ruler.'],
+ ['#fbar',null,'Frames','Your story is a row of frames, played left to right. Tap a frame to pick it, then edit, copy, move or delete it. + Frame adds a new one.'],
  ['#playScene',null,'Watch it','Play the scene you are working on, or Play all for the whole story.'],
  ['#exportBtn',null,'Make a video','Save the story as a video for YouTube, Shorts, Reels or WhatsApp.'],
  ['#menuBtn',null,'Home','All your stories, ready-made stories and backups.']];
@@ -1867,20 +1872,34 @@ function frText(s){const t=document.createElement('div');t.innerHTML=stepText(s)
  if(s.k==='act')return[ACT_LABEL[s.action]||s.action,b?b.textContent:''];
  if(s.k==='fx')return[b?b.textContent:'Effect',(+s.dur).toFixed(1)+'s'];
  return[s.text||'Pause',s.text?'Title card':s.dur+'s']}
-function renderFrames(){const f=$('#frames');if(!f||!P)return;const st=cur().steps;$('#scnBtn').textContent=`Scene ${si+1} of ${P.scenes.length}`;
+let FSEL=-1,INS=-1;
+function renderFrames(){const f=$('#frames');if(!f||!P)return;const st=cur().steps;if(FSEL>=st.length)FSEL=-1;$('#scnBtn').textContent=`Scene ${si+1} of ${P.scenes.length}`;
  f.innerHTML=st.map((s,i)=>{const c=(s.k==='say'||s.k==='act')&&castById(s.who),[a,b]=frText(s);
-  return`<button class="fr k-${s.k}${s.together?' tog':''}" data-fi="${i}" data-id="${s.id}">${c?`<img src="${thumbOf(c)}" alt="">`:`<span class="fi">${s.k==='fx'?'✨':s.k==='title'?'T':'•'}</span>`}<b>${esc(a)}</b><i>${esc(b)}</i><span class="fn">${i+1}</span></button>`}).join('')+
-  `<button class="fr add" id="frAdd">+ Add</button>`+(st.length?'':`<span class="fempty">Tap a character, then Talk or Act. Or use + Add.</span>`)}
+  return`<button class="fr k-${s.k}${s.together?' tog':''}${i===FSEL?' picked':''}" data-fi="${i}" data-id="${s.id}">${c?`<img src="${thumbOf(c)}" alt="">`:`<span class="fi">${s.k==='fx'?'✨':s.k==='title'?'T':'•'}</span>`}<b>${esc(a)}</b><i>${esc(b)}</i><span class="fn">${i+1}</span></button>`}).join('')+(st.length?'':`<span class="fempty">No frames yet. Tap + Frame, or tap a character and choose Talk or Act.</span>`);renderFAct()}
+function renderFAct(){const a=$('#fAct'),st=cur().steps;if(FSEL<0||!st[FSEL]||playing||!isLand()){a.hidden=true;return}
+ a.hidden=false;$('#fActN').textContent='Frame '+(FSEL+1);a.querySelector('[data-fa=left]').disabled=FSEL===0;a.querySelector('[data-fa=right]').disabled=FSEL===st.length-1;
+ const fr=$(`#frames .fr[data-fi="${FSEL}"]`),bar=$('#fbar').getBoundingClientRect();if(!fr)return;const r=fr.getBoundingClientRect();
+ a.style.left=clamp(r.left+r.width/2-a.offsetWidth/2,8,innerWidth-a.offsetWidth-8)+'px';a.style.top=(bar.top-a.offsetHeight-6)+'px'}
+function openAddMenu(anchor,at){INS=at;const m=$('#addMenu'),r=anchor.getBoundingClientRect();$('#amHead').textContent=at>=0?`New frame after frame ${at}`:'New frame at the end';m.hidden=false;
+ m.style.left=Math.max(8,Math.min(r.left+r.width/2-m.offsetWidth/2,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,r.top-m.offsetHeight-8)+'px'}
+$('#frNew').onclick=e=>{if(playing)return;const st=cur().steps;openAddMenu(e.currentTarget,FSEL>=0&&FSEL<st.length-1?FSEL+1:-1)};
+$('#frames').addEventListener('scroll',()=>{if(!$('#fAct').hidden)renderFAct()},{passive:true});
+$('#fAct').onclick=e=>{const b=e.target.closest('[data-fa]');if(!b||playing)return;const st=cur().steps,i=FSEL,s=st[i];if(!s)return;
+ switch(b.dataset.fa){
+  case'edit':({say:openSay,act:openAct,fx:openFx,title:openTitle})[s.k](i);break;
+  case'play':FSEL=-1;renderFAct();play(false,i);break;
+  case'ins':openAddMenu(b,i+1);break;
+  case'dup':{const cp=JSON.parse(JSON.stringify(s));cp.id=uid();st.splice(i+1,0,cp);FSEL=i+1;save();renderStory();toast('Frame copied.');break}
+  case'left':case'right':{const j=b.dataset.fa==='left'?i-1:i+1;if(j<0||j>=st.length)return;[st[i],st[j]]=[st[j],st[i]];FSEL=j;save();renderStory();break}
+  case'del':st.splice(i,1);FSEL=Math.min(i,st.length-1);if(!st.length)FSEL=-1;save();renderStory();toast(`Frame ${i+1} deleted. Undo brings it back.`);break}};
 $('#frames').onclick=e=>{const b=e.target.closest('button');if(!b||playing)return;
- if(b.id==='frAdd'){const m=$('#addMenu'),r=b.getBoundingClientRect();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,r.top-m.offsetHeight-8)+'px';return}
- const i=+b.dataset.fi,s=cur().steps[i];if(s)({say:openSay,act:openAct,fx:openFx,title:openTitle})[s.k](i)};
-$('#addMenu').onclick=e=>{const b=e.target.closest('[data-add2]');if(!b)return;closePops();({say:openSay,act:openAct,fx:openFx,title:openTitle})[b.dataset.add2](-1)};
-function closePops(){$('#addMenu').hidden=true;if(!$('#scnPop').hidden){$('#scnPop').hidden=true;if(!TLON)moveBack($('#scenes'))}}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#addMenu,#frAdd,#scnPop,#scnBtn'))closePops()},true);
+ const i=+b.dataset.fi,s=cur().steps[i];if(!s)return;if(FSEL===i){({say:openSay,act:openAct,fx:openFx,title:openTitle})[s.k](i);return}FSEL=i;renderFrames()};
+$('#addMenu').onclick=e=>{const b=e.target.closest('[data-add2]');if(!b)return;const keep=INS;closePops();INS=keep;({say:openSay,act:openAct,fx:openFx,title:openTitle})[b.dataset.add2](-1)};
+function closePops(){if(!$('#addMenu').hidden)INS=-1;$('#addMenu').hidden=true;if(!$('#scnPop').hidden){$('#scnPop').hidden=true;if(!TLON)moveBack($('#scenes'))}}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#addMenu,#frNew,#fAct,#scnPop,#scnBtn'))closePops();if(FSEL>=0&&!e.target.closest('#frames,#fAct,#addMenu,#sheet,#frNew,.lbar')){FSEL=-1;renderFrames()}},true);
 $('#scnBtn').onclick=()=>{if(playing)return;const p=$('#scnPop');if(!p.hidden){closePops();return}moveTo($('#scenes'),$('#scnPopList'));p.hidden=false;const r=$('#scnBtn').getBoundingClientRect();p.style.left=Math.max(8,r.left)+'px';p.style.top=Math.max(8,r.top-p.offsetHeight-8)+'px'};
 $('#scenes').addEventListener('click',()=>{if(!$('#scnPop').hidden)setTimeout(()=>{closePops()},0)});
 $('#scnClose').onclick=closePops;$('#scnSet').onclick=()=>{closePops();openDrawer('scene','This scene')};
-$('#tlToggle').onclick=()=>{TLON=true;applyLayout();renderStory()};
 $('#tlClose').onclick=()=>{TLON=false;applyLayout();renderStory()};
 /* character pop-up menu */
 const CI=(d)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1929,7 +1948,7 @@ window.__kt={get P(){return P},get RT(){return RT},get si(){return si},W,H};
 $('#menuBtn').onclick=showHome;$('#menuBtn').textContent='Home';
 
 /* ============ start ============ */
-if(LANDQ.matches&&VIEW==='timeline'){TLON=true;VIEW='list'}applyLayout();
+if(LANDQ.matches&&VIEW==='timeline'){VIEW='list'}applyLayout();
 resetRT(false);renderAll();updTransport();requestAnimationFrame(frame);loadMedia();
 histReset();flushSave(true);
 if(AB&&AB.fileEndIn&&autoBackupOn()){let day='';try{day=localStorage.getItem('kt_lastbackup_day')||''}catch(e){}if(day!==todayStr()){const tryBk=()=>{if(playing||exporting)setTimeout(tryBk,60000);else backupNow(true)};setTimeout(tryBk,20000)}}
