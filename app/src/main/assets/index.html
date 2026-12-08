@@ -1444,7 +1444,7 @@ function updTransport(){if(typeof updZoom==='function')try{updZoom()}catch(e){}$
 /* ============ sheet (forms) ============ */
 let onClose=null;
 function openSheet(title,html,bind){if(LANDQ.matches){closeDrawer();{const k=INS;closePops();INS=k}$('#fAct').hidden=true;$('#cpop').hidden=true}$('#sheetTitle').textContent=title;$('#sheetBody').className=/^(New|Edit) (dialogue|action|effect)|^Title card|^Edit title/.test(title)?'f2':'';$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;onClose=null;if(bind)bind($('#sheetBody'))}
-function closeSheet(){$('#sheet').hidden=true;INS=-1;guideX=null;if(onClose){const f=onClose;onClose=null;f()}setTimeout(()=>{if(typeof renderCpop==='function')renderCpop()},0)}
+function closeSheet(){$('#sheet').hidden=true;INS=-1;if(HOMEEL&&!HOMEEL.hidden)setTimeout(()=>{try{renderHome()}catch(e){}},0);guideX=null;if(onClose){const f=onClose;onClose=null;f()}setTimeout(()=>{if(typeof renderCpop==='function')renderCpop()},0)}
 $('#sheetX').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!exporting)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden&&!exporting)closeSheet()});
 const castOpts=(val,none)=>(none?`<option value="">${none}</option>`:'')+cur().place.map(p=>castById(p.c)).filter(Boolean).map(c=>`<option value="${c.id}"${c.id===val?' selected':''}>${esc(c.name)}</option>`).join('');
@@ -1810,9 +1810,17 @@ function openStories(){if(playing)stopAll();flushSave(true);
    if(d.renok){const v=b.parentElement.querySelector('.renin').value.trim();if(!v)return;const x=STORIES.find(q=>q.id===d.renok);x.name=v;if(d.renok===P.id){P.name=v;$('#pname').value=v;flushSave()}else{const sp=loadStory(d.renok);if(sp){sp.name=v;writeStory(sp)}}saveIndex();openStories();return}
    if(d.dup){const src=d.dup===P.id?JSON.parse(JSON.stringify(P)):loadStory(d.dup);if(!src)return;src.id='p'+uid();src.name=(src.name||'Story')+' (copy)';src.upd=Date.now();if(writeStory(src)){const x=STORIES.find(q=>q.id===d.dup);STORIES.unshift({id:src.id,name:src.name,upd:src.upd,scenes:src.scenes.length,thumb:x?.thumb||''});saveIndex();openStories();toast('Copied.')}return}
    if(d.del){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap to delete';b.classList.add('danger');setTimeout(()=>{b.dataset.arm='';b.textContent='Delete';b.classList.remove('danger')},3000);return}
-    const id=d.del;try{localStorage.removeItem(SPRE+id)}catch(x){}STORIES=STORIES.filter(q=>q.id!==id);saveIndex();
-    if(id===P.id){const nx=STORIES[0]&&loadStory(STORIES[0].id);if(nx){P=nx}else{P={name:'My story',cap:'bubble',cast:[],scenes:[S('village')]};P.id='p'+uid()}P.mix=P.mix||{music:.8,voice:1,sfx:.8};si=0;sel=null;flushSave(true);histReset();resetRT(false);renderAll();loadMedia()}
-    openStories();toast('Story deleted.')}}})}
+    deleteStory(d.del);openStories();toast('Story deleted.')}}})}
+function deleteStory(id){if(MOVE)exitMove(false);if(playing)stopAll();clearTimeout(saveT);try{localStorage.removeItem(SPRE+id)}catch(x){}STORIES=STORIES.filter(q=>q.id!==id);saveIndex();
+ if(id===P.id){const nx=STORIES[0]&&loadStory(STORIES[0].id);if(nx){P=nx}else{P={name:'My story',cap:'bubble',cast:[],scenes:[S('village')]};P.id='p'+uid()}P.mix=P.mix||{music:.8,voice:1,sfx:.8};si=0;sel=null;FSEL=-1;flushSave(true);histReset();resetRT(false);renderAll();loadMedia()}
+ if(HOMEEL&&!HOMEEL.hidden)renderHome()}
+function storyMenu(id){const x=STORIES.find(q=>q.id===id);if(!x)return;
+ openSheet(x.name,`<div class="row" style="margin-top:0;flex-wrap:wrap"><button class="pri" id="smOpen">Open</button><button id="smRen">Rename</button><button id="smDup">Make a copy</button><button id="smDel" class="danger">Delete story</button></div><div id="smRenBox" hidden class="row"><input type="text" id="smName" maxlength="60" value="${esc(x.name)}" aria-label="New name"><button class="pri" id="smRenOk">Save name</button></div>`,root=>{
+  root.querySelector('#smOpen').onclick=()=>{closeSheet();if(id===P.id){hideHome();return}const np=loadStory(id);if(np)switchStory(np,'Opened '+np.name+'.');else toast('That story could not be opened.')};
+  root.querySelector('#smRen').onclick=()=>{root.querySelector('#smRenBox').hidden=false;root.querySelector('#smName').focus()};
+  root.querySelector('#smRenOk').onclick=()=>{const v=root.querySelector('#smName').value.trim();if(!v)return;x.name=v;if(id===P.id){P.name=v;$('#pname').value=v;flushSave()}else{const sp=loadStory(id);if(sp){sp.name=v;writeStory(sp)}}saveIndex();closeSheet();toast('Renamed.')};
+  root.querySelector('#smDup').onclick=()=>{const src=id===P.id?JSON.parse(JSON.stringify(P)):loadStory(id);if(!src)return;src.id='p'+uid();src.name=(src.name||'Story')+' (copy)';src.upd=Date.now();if(writeStory(src)){STORIES.unshift({id:src.id,name:src.name,upd:src.upd,scenes:src.scenes.length,thumb:x.thumb||''});saveIndex();closeSheet();toast('Copied.')}};
+  const del=root.querySelector('#smDel');del.onclick=()=>{if(!del.dataset.arm){del.dataset.arm=1;del.textContent='Tap again to delete for ever';setTimeout(()=>{if(del.isConnected){del.dataset.arm='';del.textContent='Delete story'}},3000);return}deleteStory(id);closeSheet();toast('Story deleted.')}})}
 $('#menuBtn').onclick=openStories;
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
 function dataToBlob(d){const[h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream',bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
@@ -2037,7 +2045,7 @@ new ResizeObserver(()=>{fitStage();renderCpop()}).observe($('#stageArea'));
 function renderHome(){if(!P)return;
  $('#hTpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button class="hcard" data-tpl="${k}"><img src="${BTH[t.bg]}" alt=""><b>${t.n}</b><span>${t.d}</span></button>`).join('');
  const list=[...STORIES].sort((a,b)=>(b.upd||0)-(a.upd||0));
- $('#hGrid').innerHTML=list.map(x=>`<div class="hcard${x.id===P.id?' cur':''}"><button class="hopen" data-open="${x.id}" style="all:unset;display:grid;gap:4px;cursor:pointer"><img src="${x.thumb||BTH.village}" alt=""><b>${esc(x.name)}</b><span>${x.id===P.id?'Open now · ':''}${x.scenes||1} scene${(x.scenes||1)>1?'s':''} · ${fmtDate(x.upd)}</span></button><button class="hmore" data-more="1" aria-label="Rename, copy or delete">⋯</button></div>`).join('')}
+ $('#hGrid').innerHTML=list.map(x=>`<div class="hcard${x.id===P.id?' cur':''}"><button class="hopen" data-open="${x.id}" style="all:unset;display:grid;gap:4px;cursor:pointer"><img src="${x.thumb||BTH.village}" alt=""><b>${esc(x.name)}</b><span>${x.id===P.id?'Open now · ':''}${x.scenes||1} scene${(x.scenes||1)>1?'s':''} · ${fmtDate(x.upd)}</span></button><button class="hmore" data-more="${x.id}" aria-label="Rename, copy or delete">⋯</button></div>`).join('')}
 function showHome(){if(MOVE)exitMove(false);closeBody();HOMEEL=$('#home');HOMEAT=performance.now();if(playing)stopAll();closeDrawer();closePops();renderHome();$('#home').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{flushSave(true);if(!$('#home').hidden)renderHome()},120)))}
 function hideHome(){$('#home').hidden=true;requestAnimationFrame(()=>{fitStage();renderCpop()});
  let seen='';try{seen=localStorage.getItem('kt_tour')||''}catch(e){}if(!seen)setTimeout(()=>{if($('#sheet').hidden&&$('#home').hidden&&!playing)tourShow(0)},900)}
@@ -2045,7 +2053,7 @@ const _switchStory=switchStory;switchStory=function(np,msg){_switchStory(np,msg)
 function newBlank(fmt){EXPOPT.fmt=fmt;try{localStorage.setItem('kt_expopt',JSON.stringify(EXPOPT))}catch(e){}newFromTemplate('blank');hideHome();if(isLand())setTimeout(()=>openDrawer('cast'),300)}
 $('#hNewVid').onclick=()=>newBlank('land');$('#hNewReel').onclick=()=>{newBlank('vfill');setTimeout(()=>toast('Reel story: Make video saves it tall 9:16, with the camera following the action.'),400)};
 $('#hTpl').onclick=e=>{const b=e.target.closest('[data-tpl]');if(b){newFromTemplate(b.dataset.tpl);hideHome()}};
-$('#hGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){openStories();return}
+$('#hGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){storyMenu(b.dataset.more);return}
  const id=b.dataset.open;if(!id)return;if(id===P.id){hideHome();return}const np=loadStory(id);if(np)switchStory(np,'Opened '+np.name+'.');else toast('That story could not be opened.')};
 $('#hSettings').onclick=openStories;
 window.__kt={get FSEL(){return FSEL},get MOVE(){return !!MOVE},get QM(){return QM},get cam(){return cam},get P(){return P},get RT(){return RT},get si(){return si},W,H};
