@@ -234,8 +234,9 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
 .sta{display:flex;gap:6px;margin-top:6px}.sta button{flex:1;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
 .sta .renin{flex:3;min-height:40px}.sta button.danger,.danger{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
 .tplc button.armed{border-color:var(--red);background:light-dark(#ffe4de,#3a1d1a)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;transition:transform .25s;max-width:90vw;text-align:center}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;transition:transform .25s,opacity .25s,visibility .25s;max-width:90vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+#toast:empty{display:none}
 /* ---------- landscape phone: TweenCraft-style editor ---------- */
 .ltools,.rtools,.fbar,#cpop,#addMenu,#scnPop,#drawerBg{display:none}
 @media (orientation:landscape) and (max-height:640px){
@@ -266,7 +267,7 @@ video.tallv{max-height:62vh;width:auto;margin:0 auto}
  .stageWrap{padding:4px;border-radius:12px;flex:none}#cv{border-radius:9px}
  .stageCol>.scenes{display:none}
  /* character pop-up menu */
- #toast{bottom:auto;top:58px;font-size:14px;padding:8px 14px}
+ #toast{bottom:auto;top:58px;font-size:14px;padding:8px 14px;transform:translate(-50%,-10px)}
  #cpop{position:absolute;z-index:6;display:grid;grid-template-columns:repeat(6,38px);gap:3px;padding:5px;background:var(--ink);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);transform:translate(-50%,-100%)}
  #cpop[hidden]{display:none}
  #cpop button{width:38px;height:38px;border-radius:9px;border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:9.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;line-height:1}
@@ -934,7 +935,7 @@ function nativeTTS(text,lang,c){const vn=(lang==='ta'?c?.vta:c?.ven)||'',pi=+(c?
  const p=new Promise(res=>{const id='t'+uid();
   TTSW[id]=async b64=>{if(!b64){res(null);return}try{ensureAC();const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);res(await AC.decodeAudioData(u.buffer))}catch(e){res(null)}};
   let ok=false;try{ok=AB.synth(id,text,lang==='ta'?'ta-IN':'en-IN',pi,ra,vn)}catch(e){}
-  if(!ok){delete TTSW[id];res(null);return}setTimeout(()=>{if(TTSW[id]){delete TTSW[id];res(null)}},20000)});
+  if(!ok){delete TTSW[id];res(null);return}setTimeout(()=>{if(TTSW[id]){delete TTSW[id];res(null)}},9000)});
  TTSC.set(key,p);p.then(b=>{if(!b)TTSC.delete(key)});return p}
 function prefetchTTS(sc){if(!AB)return;for(const s of sc.steps)if(s.k==='say'&&!s.audio&&s.text)nativeTTS(s.text,s.lang,castById(s.who))}
 const isTa=v=>/^ta/i.test(v.lang), isEn=v=>/^en/i.test(v.lang);
@@ -1136,7 +1137,8 @@ async function play(all,from){ensureAC();stopAll(true);playing=true;updTransport
  if(id===runId&&exporting&&BRAND.outro){brandCard={k:'outro',s:now(),d:4};playSfx('bell');await sleep(4000);brandCard=null}
  if(id===runId)stopAll()}
 function stopAll(keep){setTimeout(()=>{if(typeof renderFAct==='function')renderFAct()},0);runId++;playing=false;try{speechSynthesis.cancel()}catch(e){}SRCS.forEach(s=>{try{s.stop()}catch(e){}});SRCS.clear();stopMusic();stopAmb();BUB.clear();titleCard=null;brandCard=null;cam={z:1,x:W/2,y:H/2};camA=null;camF=null;TRANS=null;fadeV=0;fadeA=null;PROJ=[];markStep(null);if(!keep)resetRT(false);updTransport();renderSelBar()}
-function markStep(sid){$$('#steps .step, #tl .blk, #frames .fr').forEach(li=>{li.classList.toggle('now',li.dataset.id===sid);if(sid&&li.dataset.id===sid&&li.classList.contains('fr'))try{li.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}});if(sid===null){const ph=$('#tlph');if(ph)ph.hidden=true}}
+function frScroll(el){const f=$('#frames');if(f&&el)f.scrollLeft=Math.max(0,el.offsetLeft-f.offsetLeft-(f.clientWidth-el.offsetWidth)/2)}
+function markStep(sid){$$('#steps .step, #tl .blk, #frames .fr').forEach(li=>{li.classList.toggle('now',li.dataset.id===sid);if(sid&&li.dataset.id===sid&&li.classList.contains('fr'))frScroll(li)});if(sid===null){const ph=$('#tlph');if(ph)ph.hidden=true}}
 
 /* ============ particles & render ============ */
 function burst(x,y,n,cols,sp=260,life=.8,kind='spark',size=5){for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=sp*(.3+Math.random()*.7);PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(kind==='smoke'?40:0),l:0,m:life*(.6+Math.random()*.6),c:cols[i%cols.length],s:size*(.6+Math.random()*.8),k:kind})}}
@@ -1245,6 +1247,7 @@ function drawTrans(g,ow,oh,t){const T_=TRANS,q=clamp((t-T_.s)/Math.max(.01,T_.d)
 let EXP=null;
 function focusX(){const ids=Object.keys(RT).filter(id=>RT[id].alpha>.05&&plOf(id));if(cam.z>1.05)return cam.x;const act=ids.filter(id=>BUB.has(id)||RT[id].act||RT[id].kb);const use=act.length?act:ids;if(!use.length)return W/2;let mn=1e9,mx=-1e9;for(const id of use){mn=Math.min(mn,RT[id].x);mx=Math.max(mx,RT[id].x)}return(mn+mx)/2}
 function frame(){
+ if(!playing&&!exporting&&HOMEEL&&!HOMEEL.hidden&&performance.now()-HOMEAT>700){lastT=now();requestAnimationFrame(frame);return}
  const t=now(),dt=Math.min(.05,t-lastT);lastT=t;
  if(camA){const q=clamp((t-camA.s)/camA.d,0,1),e=ease(q);cam={z:lerp(camA.f.z,camA.to.z,e),x:lerp(camA.f.x,camA.to.x,e),y:lerp(camA.f.y,camA.to.y,e)};if(q>=1)camA=null}
  if(fadeA){const q=clamp((t-fadeA.s)/fadeA.d,0,1);fadeV=lerp(fadeA.f,fadeA.to,q);if(q>=1)fadeA=null}
@@ -1349,7 +1352,7 @@ const exprOpts=(val,keep)=>(keep?`<option value="">${keep}</option>`:'')+EXPRS.m
 const sfxOpts=val=>`<option value="auto"${!val||val==='auto'?' selected':''}>Automatic</option><option value="none"${val==='none'?' selected':''}>None</option>`+SFX_LIST.map(([k,n])=>`<option value="${k}"${k===val?' selected':''}>${n}</option>`).join('');
 function segBind(root,sel_,val,cb){const bs=[...root.querySelectorAll(sel_+' button')];const set=v=>{bs.forEach(b=>b.classList.toggle('on',b.dataset.v===v));cb&&cb(v)};bs.forEach(b=>b.onclick=()=>set(b.dataset.v));set(val);return()=>bs.find(b=>b.classList.contains('on'))?.dataset.v}
 function needCast(){if(!cur().place.length){toast('Put a character on the stage first.');openDrawer('cast');return false}return true}
-function commitStep(i,s){if(s.k==='act'&&PAIR.includes(s.action)&&!s.target){toast('Pick the other character in “Towards / at”.');return}const st=cur().steps;if(i<0){if(INS>=0&&INS<=st.length){st.splice(INS,0,s);FSEL=INS}else{st.push(s);FSEL=st.length-1}INS=-1}else st[i]=s;save();renderStory();closeSheet();if(FSEL>=0)setTimeout(()=>{const f=$(`#frames .fr[data-fi="${FSEL}"]`);if(f)try{f.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}renderFAct()},60)}
+function commitStep(i,s){if(s.k==='act'&&PAIR.includes(s.action)&&!s.target){toast('Pick the other character in “Towards / at”.');return}const st=cur().steps;if(i<0){if(INS>=0&&INS<=st.length){st.splice(INS,0,s);FSEL=INS}else{st.push(s);FSEL=st.length-1}INS=-1}else st[i]=s;save();renderStory();closeSheet();if(FSEL>=0)setTimeout(()=>{const f=$(`#frames .fr[data-fi="${FSEL}"]`);if(f)frScroll(f);renderFAct()},60)}
 function delStep(i){if(i>=0){cur().steps.splice(i,1);save();renderStory()}closeSheet()}
 function formRow(i){return`<label class="chk"><input type="checkbox" id="f-tog"> Play together with the step before</label><div class="row"><button id="f-prev">Preview</button>${i>=0?'<button id="f-dup">Duplicate</button><button id="f-del">Delete</button>':''}<button id="f-save" class="pri">Save step</button></div>`}
 let previewing=false;
@@ -1600,7 +1603,7 @@ function tlTick(){if(VIEW!=='timeline'||!playing)return;const ph=$('#tlph');if(!
 /* ============ events ============ */
 /* ---------- layout: portrait page or landscape editor ---------- */
 const LANDQ=matchMedia('(orientation:landscape) and (max-height:640px)');
-let TABNOW='story',TLON=false;
+let TABNOW='story',TLON=false,HOMEAT=0,HOMEEL=null;
 const PH=new Map();
 function moveTo(el,dest){if(!el||!dest||el.parentNode===dest&&dest.lastElementChild===el)return;if(!PH.has(el)){const c=document.createComment('slot');el.parentNode.insertBefore(c,el);PH.set(el,c)}dest.append(el)}
 function moveBack(el){const c=el&&PH.get(el);if(c&&el.previousSibling!==c)c.parentNode.insertBefore(el,c.nextSibling)}
@@ -1671,8 +1674,8 @@ $('#sbDel').onclick=()=>{const sc=cur(),i=sc.place.findIndex(p=>p.c===sel);if(i>
 
 /* pick a spot on the stage */
 let PICK=null;
-function startPick(text,cb){PICK=cb;$('#sheet').classList.add('picking');$('#pickbar b').textContent=text;$('#pickbar').hidden=false;try{cv.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
-function endPick(){PICK=null;$('#sheet').classList.remove('picking');$('#pickbar').hidden=true;try{$('#sheetBody').scrollIntoView({block:'nearest'})}catch(e){}}
+function startPick(text,cb){PICK=cb;$('#sheet').classList.add('picking');$('#pickbar b').textContent=text;$('#pickbar').hidden=false;if(!LANDQ.matches)try{cv.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+function endPick(){PICK=null;$('#sheet').classList.remove('picking');$('#pickbar').hidden=true;if(!LANDQ.matches)try{$('#sheetBody').scrollIntoView({block:'nearest'})}catch(e){}}
 $('#pickCancel').onclick=endPick;
 /* stage pointer */
 function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
@@ -1845,7 +1848,7 @@ let tourI=-1;
 function tourShow(i){const TOUR=LANDQ.matches?TOUR_L:TOUR_P;tourI=i;const box=$('#tour');if(i<0||i>=TOUR.length){box.hidden=true;try{localStorage.setItem('kt_tour','1')}catch(e){}return}
  const[q,tab,t,p]=TOUR[i];if(tab)switchTab(tab);const el=$(q);if(!el){tourShow(i+1);return}
  box.hidden=false;$('#tT').textContent=t;$('#tP').textContent=p;$('#tN').textContent=`${i+1} of ${TOUR.length}`;$('#tNext').textContent=i<TOUR.length-1?'Next':'Done';
- try{el.scrollIntoView({block:'center'})}catch(e){}
+ if(!LANDQ.matches)try{el.scrollIntoView({block:'center'})}catch(e){}
  setTimeout(()=>{const r=el.getBoundingClientRect(),ring=$('.tring'),card=$('.tcard'),pad=6;Object.assign(ring.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:Math.min(r.height+pad*2,innerHeight*.6)+'px'});
   const below=r.bottom+pad+12,ch=card.offsetHeight||170;card.style.top=(below+ch<innerHeight?below:Math.max(10,r.top-pad-12-ch))+'px'},260)}
 $('#tNext').onclick=()=>tourShow(tourI+1);$('#tSkip').onclick=()=>tourShow(-1);$('#helpBtn').onclick=()=>{closeSheet();tourShow(0)};
@@ -1934,7 +1937,7 @@ function renderHome(){if(!P)return;
  $('#hTpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button class="hcard" data-tpl="${k}"><img src="${BTH[t.bg]}" alt=""><b>${t.n}</b><span>${t.d}</span></button>`).join('');
  const list=[...STORIES].sort((a,b)=>(b.upd||0)-(a.upd||0));
  $('#hGrid').innerHTML=list.map(x=>`<div class="hcard${x.id===P.id?' cur':''}"><button class="hopen" data-open="${x.id}" style="all:unset;display:grid;gap:4px;cursor:pointer"><img src="${x.thumb||BTH.village}" alt=""><b>${esc(x.name)}</b><span>${x.id===P.id?'Open now · ':''}${x.scenes||1} scene${(x.scenes||1)>1?'s':''} · ${fmtDate(x.upd)}</span></button><button class="hmore" data-more="1" aria-label="Rename, copy or delete">⋯</button></div>`).join('')}
-function showHome(){if(playing)stopAll();closeDrawer();closePops();renderHome();$('#home').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{flushSave(true);if(!$('#home').hidden)renderHome()},120)))}
+function showHome(){HOMEEL=$('#home');HOMEAT=performance.now();if(playing)stopAll();closeDrawer();closePops();renderHome();$('#home').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{flushSave(true);if(!$('#home').hidden)renderHome()},120)))}
 function hideHome(){$('#home').hidden=true;requestAnimationFrame(()=>{fitStage();renderCpop()});
  let seen='';try{seen=localStorage.getItem('kt_tour')||''}catch(e){}if(!seen)setTimeout(()=>{if($('#sheet').hidden&&$('#home').hidden&&!playing)tourShow(0)},900)}
 const _switchStory=switchStory;switchStory=function(np,msg){_switchStory(np,msg);hideHome()};
@@ -1947,6 +1950,7 @@ $('#hSettings').onclick=openStories;
 window.__kt={get P(){return P},get RT(){return RT},get si(){return si},W,H};
 $('#menuBtn').onclick=showHome;$('#menuBtn').textContent='Home';
 
+document.addEventListener('scroll',e=>{if(!LANDQ.matches)return;const t=e.target;if(t===document||t===document.documentElement||t===document.body){if(scrollY||scrollX)scrollTo(0,0)}else if(t&&t.matches&&t.matches('.app,.stageCol,#stageArea,.stageWrap,.top')&&(t.scrollTop||t.scrollLeft)){t.scrollTop=0;t.scrollLeft=0}},true);
 /* ============ start ============ */
 if(LANDQ.matches&&VIEW==='timeline'){VIEW='list'}applyLayout();
 resetRT(false);renderAll();updTransport();requestAnimationFrame(frame);loadMedia();

@@ -746,9 +746,13 @@ public class MainActivity extends Activity {
     }
 
     // Full screen: hide the status bar and navigation bar. A swipe from the edge shows them for a moment.
+    private boolean cutoutSet = false;
     private void goFullScreen() {
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        if (Build.VERSION.SDK_INT >= 28) {
+        if (!cutoutSet) {
+            cutoutSet = true;
+            WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        }
+        if (Build.VERSION.SDK_INT >= 28 && getWindow().getAttributes().layoutInDisplayCutoutMode == WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
                     ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
